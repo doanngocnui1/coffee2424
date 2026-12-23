@@ -272,7 +272,7 @@ export default function AdminPromotionsManager({ config, onSaveConfig, triggerAl
       showVoucherCode: true,
       showCopyBtn: true,
       showCtaBtn: true,
-      image: DEFAULT_SITE_CONFIG.promotionsList?.[0]?.image || '/images/promos/promo_summer.webp',
+      image: DEFAULT_SITE_CONFIG.promotionsList?.[0]?.image || '/images/optimized/promos_1792406330432_gtr3gbp.webp',
       description: 'Nạp năng lượng và thưởng thức trọn vẹn menu cà phê rang mộc nguyên chất, thức uống pha tươi và món nóng cứu đói 24/7.',
       condition: 'Áp dụng trên toàn hệ thống 2 chi nhánh 413PHI & 96D5 hoặc đặt món online.',
       cta: 'Nhận Ưu Đãi',
@@ -1779,7 +1779,7 @@ export default function AdminPromotionsManager({ config, onSaveConfig, triggerAl
                       alt={previewTitle || 'Hero Poster'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => {
-                        e.currentTarget.src = DEFAULT_SITE_CONFIG.promotionsList?.[0]?.image || '/images/promo_banner.jpg';
+                        e.currentTarget.src = DEFAULT_SITE_CONFIG.promotionsList?.[0]?.image || '/images/optimized/promos_1792406330432_gtr3gbp.webp';
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />

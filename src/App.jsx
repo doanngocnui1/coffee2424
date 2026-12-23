@@ -10,16 +10,25 @@ const BlogPage = React.lazy(() => import('./pages/BlogPage'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
 
 import SideBanners from './components/SideBanners';
-import BranchOrderModal from './components/BranchOrderModal';
-import { getSiteConfig, syncSiteConfigWithCloud, updateDocumentFavicon, DEFAULT_SITE_CONFIG } from './data/siteConfig';
-import { subscribeToCloudSiteConfig } from './lib/supabase';
+import OrderInvitePopup from './components/OrderInvitePopup';
+import {
+  getSiteConfig,
+  syncSiteConfigWithCloud,
+  syncSingleCloudModule,
+  updateDocumentFavicon,
+  openOrderOnlineWeb,
+  DEFAULT_ORDER_URL,
+  DEFAULT_SITE_CONFIG
+} from './data/siteConfig';
+import { subscribeToCloudSiteConfig, subscribeToContentUpdates } from './lib/supabase';
 import { initGlobalTracker, trackPageView } from './lib/tracker';
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname || '/');
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [siteConfig, setSiteConfig] = useState(getSiteConfig);
-  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  // Popup mời đặt hàng iPOS: luôn hiển thị mỗi lần tải lại trang khách (không lưu trạng thái ẩn vào localStorage)
+  const [isOrderPopupOpen, setIsOrderPopupOpen] = useState(true);
 
   // Sync favicon whenever siteConfig.logo changes
   useEffect(() => {
@@ -40,20 +49,43 @@ export default function App() {
       updateDocumentFavicon(fresh.logo);
     };
 
-    const handleOpenBranchModal = () => setIsBranchModalOpen(true);
+    const handleOpenOrderWeb = () => openOrderOnlineWeb(siteConfig?.orderOnline?.url || DEFAULT_ORDER_URL);
 
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('site-config-updated', handleConfigUpdate);
     window.addEventListener('storage', handleConfigUpdate);
-    window.addEventListener('open-branch-order-modal', handleOpenBranchModal);
+    window.addEventListener('open-branch-order-modal', handleOpenOrderWeb);
 
     // Khởi động hệ thống đo lường hành vi khách hàng toàn cục (Analytics Tracker)
     const cleanupTracker = initGlobalTracker();
 
-    // Tự động kéo cấu hình mới nhất từ Supabase Cloud khi mở trang
+    // Mỗi lần F5 / mở trang: kiểm tra phiên bản siêu nhẹ (id, updated_at ~300 bytes)
+    // Không có gì mới -> không tải lại data & ảnh; có mới -> tải duy nhất mục đã đổi!
     syncSiteConfigWithCloud();
 
-    // Lắng nghe cập nhật Realtime từ Supabase (TÁCH BIỆT 100% THEO TỪNG MODULE)
+    // Lắng nghe tín hiệu Broadcast siêu nhẹ (~80 bytes) từ Supabase Realtime:
+    // Admin vừa đăng bài / sửa dữ liệu -> mọi khách đang mở web tự kéo đúng mục đó ngay tức thì!
+    const unsubscribeBroadcast = subscribeToContentUpdates((moduleId, updatedAt) => {
+      syncSingleCloudModule(moduleId, updatedAt);
+    });
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('site-config-updated', handleConfigUpdate);
+      window.removeEventListener('storage', handleConfigUpdate);
+      window.removeEventListener('open-branch-order-modal', handleOpenOrderWeb);
+      if (typeof cleanupTracker === 'function') cleanupTracker();
+      if (typeof unsubscribeBroadcast === 'function') unsubscribeBroadcast();
+    };
+  }, []);
+
+  // Chỉ kích hoạt Admin CMS khi đường dẫn là /admin
+  const isAdmin = currentPath === '/admin';
+
+  // Chỉ bật kết nối Supabase Realtime khi đang ở trang /admin (tránh mở kết nối ngầm cho toàn bộ khách truy cập)
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+
     const unsubscribeCloud = subscribeToCloudSiteConfig((newCloudData, rowId) => {
       // 0. Nếu thay đổi riêng LOGO & THƯƠNG HIỆU (rowId: 'logo')
       if (rowId === 'logo' && newCloudData) {
@@ -244,14 +276,9 @@ export default function App() {
     });
 
     return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('site-config-updated', handleConfigUpdate);
-      window.removeEventListener('storage', handleConfigUpdate);
-      window.removeEventListener('open-branch-order-modal', handleOpenBranchModal);
-      if (typeof cleanupTracker === 'function') cleanupTracker();
       if (typeof unsubscribeCloud === 'function') unsubscribeCloud();
     };
-  }, []);
+  }, [isAdmin]);
 
   // Ghi nhận lượt xem trang (Pageview) và thời gian dừng lại (Dwell time) khi chuyển route
   useEffect(() => {
@@ -264,9 +291,9 @@ export default function App() {
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const navigate = (path) => {
-    // Khi nhấn đặt hàng, đặt món, thực đơn -> mở bảng lựa chọn chi nhánh (KiotViet 2 chi nhánh)
+    // Khi nhấn đặt hàng, đặt món, thực đơn -> đẩy thẳng qua web order của iPOS (không chọn chi nhánh ở web mình)
     if ((path === '/dathang' || path === '/order' || path === '/menu') && siteConfig.orderOnline?.enabled !== false) {
-      setIsBranchModalOpen(true);
+      openOrderOnlineWeb(siteConfig.orderOnline?.url || DEFAULT_ORDER_URL);
       return;
     }
 
@@ -299,8 +326,7 @@ export default function App() {
     }
   }, []);
 
-  // Chỉ kích hoạt Admin CMS khi đường dẫn là /admin
-  const isAdmin = currentPath === '/admin';
+  // Route resolution (isAdmin đã được khai báo phía trên)
 
   // If in admin mode, show full admin dashboard without regular customer header
   if (isAdmin) {
@@ -320,6 +346,16 @@ export default function App() {
   const renderCurrentPage = () => {
     switch (currentPath) {
       case '/dathang':
+      case '/order':
+      case '/menu':
+        if (siteConfig.orderOnline?.enabled !== false) {
+          return (
+            <OrderPage
+              selectedBranch={selectedBranch}
+              setSelectedBranch={setSelectedBranch}
+            />
+          );
+        }
         return (
           <OrderPage 
             selectedBranch={selectedBranch} 
@@ -339,19 +375,10 @@ export default function App() {
         return (
           <HomePage 
             navigate={navigate} 
-            onSelectBranch={(branch) => {
+            onSelectBranch={() => {
               if (siteConfig.orderOnline?.enabled !== false) {
-                const branchUrl = branch?.id === 'cn-413phi'
-                  ? (siteConfig.orderOnline?.branch413PhiUrl || branch?.menuUrl)
-                  : (siteConfig.orderOnline?.branch96D5Url || branch?.menuUrl);
-                const targetUrl = branchUrl || siteConfig.orderOnline?.url || 'https://coffee2424.web-store.online';
-                if (siteConfig.orderOnline?.openMode === 'same_tab') {
-                  window.location.href = targetUrl;
-                } else {
-                  window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                }
+                openOrderOnlineWeb(siteConfig.orderOnline?.url || DEFAULT_ORDER_URL);
               } else {
-                setSelectedBranch(branch);
                 navigate('/dathang');
               }
             }} 
@@ -457,11 +484,11 @@ export default function App() {
         <Footer currentPath={currentPath} navigate={navigate} />
       </div>
 
-      {/* Global Branch Order Modal (Chọn chi nhánh khi bấm Đặt món / Thực đơn) */}
-      <BranchOrderModal 
-        isOpen={isBranchModalOpen} 
-        onClose={() => setIsBranchModalOpen(false)} 
-        navigate={navigate} 
+      {/* Popup mời đặt hàng iPOS — luôn hiện khi tải lại trang, có nút X để tắt */}
+      <OrderInvitePopup
+        isOpen={isOrderPopupOpen}
+        onClose={() => setIsOrderPopupOpen(false)}
+        siteConfig={siteConfig}
       />
     </div>
   );

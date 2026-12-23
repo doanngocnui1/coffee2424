@@ -453,7 +453,7 @@ export default function AdminPage({ navigate }) {
         featured: Boolean(editingArticle.featured),
         author: editingArticle.author || 'Admin Coffee 24/24',
         readTime: editingArticle.readTime || '5 phút đọc',
-        coverImage: editingArticle.coverImage || '/images/blog_workspace.jpg',
+        coverImage: editingArticle.coverImage || '/images/optimized/spaces_1792821928269_0j9hz73.webp',
         updatedAt: nowTime
       };
       updated = [newPost, ...articles];
@@ -476,9 +476,13 @@ export default function AdminPage({ navigate }) {
       }
     }
     setArticles(updated);
-    await saveArticles(updated);
+    const saveRes = await saveArticles(updated);
     setEditingArticle(null);
-    triggerAlert('✓ Đã cập nhật thành công bài viết & đồng bộ lên Cloud!');
+    if (saveRes?.cloudSynced) {
+      triggerAlert('✓ Đã lưu bài viết & đồng bộ trực tiếp lên coffee2424.net (Realtime)!');
+    } else {
+      triggerAlert(`⚠️ Đã lưu tạm trên máy nhưng CHƯA đồng bộ được lên Cloud: ${saveRes?.error || 'Vui lòng kiểm tra kết nối/đăng nhập Admin'}`);
+    }
   };
 
   const handleTogglePublishArticle = async (id) => {
@@ -488,8 +492,12 @@ export default function AdminPage({ navigate }) {
     const nowTime = Date.now();
     const updated = articles.map(a => String(a.id) === String(id) ? { ...a, active: newStatus, updatedAt: nowTime } : a);
     setArticles(updated);
-    await saveArticles(updated);
-    triggerAlert(`✓ Đã ${newStatus ? 'xuất bản công khai' : 'chuyển sang bản nháp'}: ${art.title}`);
+    const saveRes = await saveArticles(updated);
+    if (saveRes?.cloudSynced) {
+      triggerAlert(`✓ Đã ${newStatus ? 'xuất bản công khai' : 'chuyển sang bản nháp'} & cập nhật Cloud: ${art.title}`);
+    } else {
+      triggerAlert(`⚠️ Đã đổi trạng thái trên máy nhưng CHƯA đồng bộ Cloud: ${saveRes?.error || 'Lỗi kết nối'}`);
+    }
   };
 
   const handleDuplicateArticle = async (art) => {
@@ -506,15 +514,23 @@ export default function AdminPage({ navigate }) {
     };
     const updated = [duplicated, ...articles];
     setArticles(updated);
-    await saveArticles(updated);
-    triggerAlert(`✓ Đã nhân bản bài viết: ${art.title}`);
+    const saveRes = await saveArticles(updated);
+    if (saveRes?.cloudSynced) {
+      triggerAlert(`✓ Đã nhân bản & đồng bộ Cloud: ${art.title}`);
+    } else {
+      triggerAlert(`⚠️ Đã nhân bản trên máy nhưng CHƯA đồng bộ Cloud: ${saveRes?.error || 'Lỗi kết nối'}`);
+    }
   };
 
   const handleDeleteArticle = async (id) => {
     if (window.confirm('Bạn có chắc muốn xóa bài viết này không? Bài viết sẽ bị xóa vĩnh viễn và không bao giờ xuất hiện lại.')) {
-      await deleteArticle(id);
+      const saveRes = await deleteArticle(id);
       setArticles(getArticles());
-      triggerAlert('✓ Đã xóa vĩnh viễn bài viết và cập nhật Supabase Cloud.');
+      if (saveRes?.cloudSynced) {
+        triggerAlert('✓ Đã xóa vĩnh viễn bài viết và cập nhật trực tiếp lên coffee2424.net.');
+      } else {
+        triggerAlert(`⚠️ Đã xóa trên máy nhưng CHƯA đồng bộ được Cloud: ${saveRes?.error || 'Lỗi kết nối'}`);
+      }
     }
   };
 
@@ -1062,9 +1078,9 @@ export default function AdminPage({ navigate }) {
         const currentPosters = config.homePosters && config.homePosters.length > 0 
           ? [...config.homePosters] 
           : [
-              { id: 'poster-1', tag: 'MÓN MỚI', title: 'Matcha MK4 Latte & Cold Brew Cam Vàng', discount: 'GIẢM 20%', image: '/images/promo_banner.jpg', cta: 'Thử Món Mới', link: '/dathang' },
-              { id: 'poster-2', tag: 'COMBO HOT', title: 'Combo Sáng & Đêm Khuya 69K', discount: 'CHỈ 69.000đ', image: '/images/signature_drinks.jpg', cta: 'Đặt Combo 69K', link: '/dathang' },
-              { id: 'poster-3', tag: 'GIỜ VÀNG', title: 'Happy Hour 16:00 - 19:00 Mỗi Ngày', discount: 'GIẢM 40%', image: '/images/journey_espresso.jpg', cta: 'Lấy Mã Giảm', link: '/khuyenmai' }
+              { id: 'poster-1', tag: 'MÓN MỚI', title: 'Matcha MK4 Latte & Cold Brew Cam Vàng', discount: 'GIẢM 20%', image: '/images/optimized/promos_1792406330432_gtr3gbp.webp', cta: 'Thử Món Mới', link: '/dathang' },
+              { id: 'poster-2', tag: 'COMBO HOT', title: 'Combo Sáng & Đêm Khuya 69K', discount: 'CHỈ 69.000đ', image: '/images/optimized/dishes_1792406173532_rzg1kt5.webp', cta: 'Đặt Combo 69K', link: '/dathang' },
+              { id: 'poster-3', tag: 'GIỜ VÀNG', title: 'Happy Hour 16:00 - 19:00 Mỗi Ngày', discount: 'GIẢM 40%', image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp', cta: 'Lấy Mã Giảm', link: '/khuyenmai' }
             ];
 
         if (!currentPosters[index]) {
@@ -1100,9 +1116,9 @@ export default function AdminPage({ navigate }) {
     const currentPosters = config.homePosters && config.homePosters.length > 0 
       ? [...config.homePosters] 
       : [
-          { id: 'poster-1', tag: 'MÓN MỚI', title: 'Matcha MK4 Latte & Cold Brew Cam Vàng', discount: 'GIẢM 20%', image: '/images/promo_banner.jpg', cta: 'Thử Món Mới', link: '/dathang' },
-          { id: 'poster-2', tag: 'COMBO HOT', title: 'Combo Sáng & Đêm Khuya 69K', discount: 'CHỈ 69.000đ', image: '/images/signature_drinks.jpg', cta: 'Đặt Combo 69K', link: '/dathang' },
-          { id: 'poster-3', tag: 'GIỜ VÀNG', title: 'Happy Hour 16:00 - 19:00 Mỗi Ngày', discount: 'GIẢM 40%', image: '/images/journey_espresso.jpg', cta: 'Lấy Mã Giảm', link: '/khuyenmai' }
+          { id: 'poster-1', tag: 'MÓN MỚI', title: 'Matcha MK4 Latte & Cold Brew Cam Vàng', discount: 'GIẢM 20%', image: '/images/optimized/promos_1792406330432_gtr3gbp.webp', cta: 'Thử Món Mới', link: '/dathang' },
+          { id: 'poster-2', tag: 'COMBO HOT', title: 'Combo Sáng & Đêm Khuya 69K', discount: 'CHỈ 69.000đ', image: '/images/optimized/dishes_1792406173532_rzg1kt5.webp', cta: 'Đặt Combo 69K', link: '/dathang' },
+          { id: 'poster-3', tag: 'GIỜ VÀNG', title: 'Happy Hour 16:00 - 19:00 Mỗi Ngày', discount: 'GIẢM 40%', image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp', cta: 'Lấy Mã Giảm', link: '/khuyenmai' }
         ];
 
     if (!currentPosters[index]) {
@@ -1806,7 +1822,7 @@ export default function AdminPage({ navigate }) {
                       </button>
                     )}
 
-                    {/* 1.1b: Web Đặt Hàng KiotViet (Thay thế quản lý món menu thủ công) */}
+                    {/* 1.1b: Web Đặt Hàng iPOS (Thay thế quản lý món menu thủ công) */}
                     {hasPermission(currentUser, 'orderOnline') && (
                       <button
                         type="button"
@@ -1821,7 +1837,7 @@ export default function AdminPage({ navigate }) {
                           <ShoppingBag className={`w-4 h-4 shrink-0 ${activeTab === 'orderOnline' ? 'text-white' : 'text-emerald-700'}`} />
                           <div className="truncate">
                             <span className="sidebar-item-title text-xs sm:text-[13.5px] font-black block truncate leading-tight flex items-center gap-1.5">
-                              <span>Web Đặt Hàng KiotViet</span>
+                              <span>Web Đặt Hàng iPOS</span>
                               <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-emerald-400 text-emerald-950 font-black">ONLINE</span>
                             </span>
                             <span className={`sidebar-item-subtitle text-[11px] font-medium block truncate mt-0.5 ${activeTab === 'orderOnline' ? 'text-emerald-100' : 'text-[#7a5843]'}`}>
@@ -2240,7 +2256,7 @@ export default function AdminPage({ navigate }) {
                           category: 'Không Gian 24/7',
                           excerpt: '',
                           content: '',
-                          coverImage: '/images/blog_workspace.jpg',
+                          coverImage: '/images/optimized/spaces_1792821928269_0j9hz73.webp',
                           author: 'Admin Coffee 24/24',
                           readTime: '4 phút đọc',
                           seoTitle: '',
@@ -2486,7 +2502,7 @@ export default function AdminPage({ navigate }) {
                       <div className="flex items-center gap-2.5 min-w-0">
                         <MapPin className="w-4 h-4 text-[#8c5932] shrink-0" />
                         <div className="truncate">
-                          <span className="text-xs sm:text-[13px] font-bold block truncate">Menu KiotViet & Địa Chỉ</span>
+                          <span className="text-xs sm:text-[13px] font-bold block truncate">Menu iPOS & Địa Chỉ</span>
                           <span className="text-[10.5px] text-[#7a5843] block truncate">Hotline từng quán & bản đồ</span>
                         </div>
                       </div>
@@ -2789,7 +2805,7 @@ export default function AdminPage({ navigate }) {
               <span className="text-neutral-700">/</span>
               <span className="text-amber-400 font-bold">
                 {activeTab === 'homeSections' && <><span>🏗️</span> Bố Cục & Thêm Thành Phần Trang Chủ</>}
-                {activeTab === 'orderOnline' && <><span>🛒</span> Web Bán Hàng Trực Tuyến KiotViet</>}
+                {activeTab === 'orderOnline' && <><span>🛒</span> Web Bán Hàng Trực Tuyến iPOS</>}
                 {activeTab === 'offerings' && <><span>☕</span> Quản Lý "Coffee 24/24 Bán Gì?"</>}
                 {activeTab === 'heroSlide' && <><span>✨</span> Ảnh Bìa / Video 16:9 Đầu Trang</>}
                 {activeTab === 'glassBg' && <><span>🎨</span> Hình Nền & Kính Mờ</>}
@@ -3067,11 +3083,11 @@ export default function AdminPage({ navigate }) {
                       }}
                       className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     >
-                      <option value="/images/poster_vertical_left.jpg">Poster Dọc 9:21 - Cold Brew Specialty</option>
-                      <option value="/images/poster_vertical_right.jpg">Poster Dọc 9:21 - Combo Deals Bánh & Cafe</option>
-                      <option value="/images/signature_drinks.jpg">Đồ uống Signature</option>
-                      <option value="/images/promo_banner.jpg">Combo Khuyến Mãi</option>
-                      <option value="/images/blog_workspace.jpg">Bàn Làm Việc Đêm</option>
+                      <option value="/images/optimized/promos_1792406318618_erer5hh.webp">Poster Dọc 9:21 - Cold Brew Specialty</option>
+                      <option value="/images/optimized/promos_1792406324015_rce3jj8.webp">Poster Dọc 9:21 - Combo Deals Bánh & Cafe</option>
+                      <option value="/images/optimized/dishes_1792406173532_rzg1kt5.webp">Đồ uống Signature</option>
+                      <option value="/images/optimized/promos_1792406330432_gtr3gbp.webp">Combo Khuyến Mãi</option>
+                      <option value="/images/optimized/spaces_1792821928269_0j9hz73.webp">Bàn Làm Việc Đêm</option>
                     </select>
                   </div>
 
@@ -3327,7 +3343,7 @@ export default function AdminPage({ navigate }) {
                     className="relative w-36 shrink-0 rounded-2xl overflow-hidden border-2 border-neutral-700 shadow-xl bg-neutral-900 max-h-80"
                   >
                     <img 
-                      src={config.sideBanners?.left?.image || '/images/poster_vertical_left.jpg'} 
+                      src={config.sideBanners?.left?.image || '/images/optimized/promos_1792406318618_erer5hh.webp'} 
                       alt="Preview Left" 
                       className="w-full h-auto block"
                     />
@@ -3446,11 +3462,11 @@ export default function AdminPage({ navigate }) {
                       }}
                       className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     >
-                      <option value="/images/poster_vertical_right.jpg">Poster Dọc 9:21 - Combo Deals Bánh & Cafe</option>
-                      <option value="/images/poster_vertical_left.jpg">Poster Dọc 9:21 - Cold Brew Specialty</option>
-                      <option value="/images/promo_banner.jpg">Combo Khuyến Mãi 69K</option>
-                      <option value="/images/signature_drinks.jpg">Đồ uống Signature</option>
-                      <option value="/images/blog_workspace.jpg">Bàn Làm Việc Đêm</option>
+                      <option value="/images/optimized/promos_1792406324015_rce3jj8.webp">Poster Dọc 9:21 - Combo Deals Bánh & Cafe</option>
+                      <option value="/images/optimized/promos_1792406318618_erer5hh.webp">Poster Dọc 9:21 - Cold Brew Specialty</option>
+                      <option value="/images/optimized/promos_1792406330432_gtr3gbp.webp">Combo Khuyến Mãi 69K</option>
+                      <option value="/images/optimized/dishes_1792406173532_rzg1kt5.webp">Đồ uống Signature</option>
+                      <option value="/images/optimized/spaces_1792821928269_0j9hz73.webp">Bàn Làm Việc Đêm</option>
                     </select>
                   </div>
 
@@ -3706,7 +3722,7 @@ export default function AdminPage({ navigate }) {
                     className="relative w-36 shrink-0 rounded-2xl overflow-hidden border-2 border-neutral-700 shadow-xl bg-neutral-900 max-h-80"
                   >
                     <img 
-                      src={config.sideBanners?.right?.image || '/images/poster_vertical_right.jpg'} 
+                      src={config.sideBanners?.right?.image || '/images/optimized/promos_1792406324015_rce3jj8.webp'} 
                       alt="Preview Right" 
                       className="w-full h-auto block"
                     />
@@ -4734,7 +4750,7 @@ export default function AdminPage({ navigate }) {
                         category: 'Không Gian 24/7',
                         excerpt: '',
                         content: '',
-                        coverImage: '/images/blog_workspace.jpg',
+                        coverImage: '/images/optimized/spaces_1792821928269_0j9hz73.webp',
                         author: 'Admin Coffee 24/24',
                         readTime: '4 phút đọc',
                         date: new Date().toLocaleDateString('vi-VN'),
@@ -4874,7 +4890,7 @@ export default function AdminPage({ navigate }) {
                       onClick={async () => {
                         triggerAlert('⏳ Đang kéo bài viết mới nhất từ Cloud...');
                         try {
-                          const cloudArticles = await syncArticlesWithCloud();
+                          const cloudArticles = await syncArticlesWithCloud(true);
                           if (cloudArticles && Array.isArray(cloudArticles)) {
                             setArticles(cloudArticles);
                             triggerAlert(`✓ Đã đồng bộ thành công ${cloudArticles.length} bài viết từ Cloud!`);
@@ -4994,7 +5010,7 @@ export default function AdminPage({ navigate }) {
                           category: 'Không Gian 24/7',
                           excerpt: '',
                           content: '',
-                          coverImage: '/images/blog_workspace.jpg',
+                          coverImage: '/images/optimized/spaces_1792821928269_0j9hz73.webp',
                           author: 'Admin Coffee 24/24',
                           readTime: '4 phút đọc',
                           date: new Date().toLocaleDateString('vi-VN'),
@@ -5033,7 +5049,7 @@ export default function AdminPage({ navigate }) {
                               src={art.coverImage}
                               alt={art.title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              onError={(e) => { e.target.src = '/images/blog_workspace.jpg'; }}
+                              onError={(e) => { e.target.src = '/images/optimized/spaces_1792821928269_0j9hz73.webp'; }}
                             />
                             {art.featured && (
                               <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-amber-500 text-black text-[10px] font-black flex items-center gap-0.5 shadow-md">
@@ -5175,7 +5191,7 @@ export default function AdminPage({ navigate }) {
                             src={art.coverImage}
                             alt={art.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onError={(e) => { e.target.src = '/images/blog_workspace.jpg'; }}
+                            onError={(e) => { e.target.src = '/images/optimized/spaces_1792821928269_0j9hz73.webp'; }}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
 
@@ -5308,7 +5324,7 @@ export default function AdminPage({ navigate }) {
                     </span>
                   </h2>
                   <p className="text-xs text-neutral-400 mt-1">
-                    Thay ảnh hiển thị không gian quán (Hình 5), mô tả cơ sở, hotline và đường dẫn đặt hàng KiotViet.
+                    Thay ảnh hiển thị không gian quán (Hình 5), mô tả cơ sở, hotline và đường dẫn đặt hàng iPOS.
                   </p>
                 </div>
               </div>
@@ -5400,8 +5416,8 @@ export default function AdminPage({ navigate }) {
                       hotline: '0906916816',
                       hours: 'Mở cửa 24/7',
                       status: 'Đang mở cửa',
-                      image: '/images/branch_413phi.webp',
-                      menuUrl: 'https://coffee2424.web-store.online',
+                      image: '/images/optimized/branches_1792826467238_mtv44l2.webp',
+                      menuUrl: 'https://order.ipos.vn/?pos_parent=BRAND-F9PK',
                       mapUrl: '',
                       features: ['Phục vụ 24/7', 'Wifi tốc độ cao', 'Ổ cắm điện'],
                       description: 'Không gian cà phê mở cửa 24/7 chào đón bạn.'
@@ -5564,11 +5580,11 @@ export default function AdminPage({ navigate }) {
                           : 'aspect-[16/9]'
                       }`}>
                         <img 
-                          src={branch.image || (branch.code === '413PHI' ? '/images/branch_413phi.webp' : '/images/branch_96d5.webp')} 
+                          src={branch.image || (branch.code === '413PHI' ? '/images/optimized/branches_1792826467238_mtv44l2.webp' : '/images/optimized/branches_1792829084738_zx89pop.webp')} 
                           alt={branch.name}
                           style={{ objectPosition: branch.imagePosition || 'center' }}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          onError={(e) => { e.currentTarget.src = branch.code === '413PHI' ? '/images/branch_413phi.webp' : '/images/branch_96d5.webp'; }}
+                          onError={(e) => { e.currentTarget.src = branch.code === '413PHI' ? '/images/optimized/branches_1792826467238_mtv44l2.webp' : '/images/optimized/branches_1792829084738_zx89pop.webp'; }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
                         <div className="absolute top-2.5 left-2.5">
@@ -5615,7 +5631,7 @@ export default function AdminPage({ navigate }) {
                           <button
                             type="button"
                             onClick={() => {
-                              const copy = branchesList.map((b, i) => i === idx ? { ...b, image: '/images/branch_413phi.webp' } : b);
+                              const copy = branchesList.map((b, i) => i === idx ? { ...b, image: '/images/optimized/branches_1792826467238_mtv44l2.webp' } : b);
                               setBranchesList(copy);
                               saveBranches(copy);
                               triggerAlert('Đã áp dụng ảnh thực tế (413 Phan Huy Ích)!');
@@ -5628,7 +5644,7 @@ export default function AdminPage({ navigate }) {
                           <button
                             type="button"
                             onClick={() => {
-                              const copy = branchesList.map((b, i) => i === idx ? { ...b, image: '/images/branch_96d5.webp' } : b);
+                              const copy = branchesList.map((b, i) => i === idx ? { ...b, image: '/images/optimized/branches_1792829084738_zx89pop.webp' } : b);
                               setBranchesList(copy);
                               saveBranches(copy);
                               triggerAlert('Đã áp dụng ảnh thực tế (96 Đường D5)!');
@@ -5765,10 +5781,10 @@ export default function AdminPage({ navigate }) {
                       />
                     </div>
 
-                    {/* Link Web Menu KiotViet */}
+                    {/* Link Web Menu iPOS */}
                     <div>
                       <label className="text-xs text-neutral-400 block mb-1 font-bold">
-                        Đường Dẫn Menu Web KiotViet
+                        Đường Dẫn Web Đặt Hàng iPOS
                       </label>
                       <input
                         type="text"
@@ -5779,7 +5795,7 @@ export default function AdminPage({ navigate }) {
                           setBranchesList(copy);
                         }}
                         className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-mono"
-                        placeholder="https://coffee2424.web-store.online/menu/..."
+                        placeholder="https://order.ipos.vn/?pos_parent=BRAND-F9PK"
                       />
                     </div>
 
@@ -7472,10 +7488,10 @@ export default function AdminPage({ navigate }) {
                         <span className="text-[11px] font-semibold text-neutral-400 block">Hoặc chọn nhanh từ thư viện mẫu:</span>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {[
-                            { name: 'Bàn làm việc đêm', url: '/images/blog_workspace.jpg' },
-                            { name: 'Pha Pour Over V60', url: '/images/blog_brewing.jpg' },
-                            { name: 'Hạt cà phê nông trại', url: '/images/blog_origin.jpg' },
-                            { name: 'Signature Drinks', url: '/images/signature_drinks.jpg' }
+                            { name: 'Bàn làm việc đêm', url: '/images/optimized/spaces_1792821928269_0j9hz73.webp' },
+                            { name: 'Pha Pour Over V60', url: '/images/optimized/offerings_1792491923412_qmbuc2p.webp' },
+                            { name: 'Hạt cà phê nông trại', url: '/images/optimized/hero_hero_banner_16x9.webp' },
+                            { name: 'Signature Drinks', url: '/images/optimized/dishes_1792406173532_rzg1kt5.webp' }
                           ].map((item, idx) => (
                             <button
                               key={idx}
@@ -7503,7 +7519,7 @@ export default function AdminPage({ navigate }) {
                             src={editingArticle.coverImage}
                             alt="Cover Preview"
                             className="w-full h-full object-cover"
-                            onError={(e) => { e.target.src = '/images/blog_workspace.jpg'; }}
+                            onError={(e) => { e.target.src = '/images/optimized/spaces_1792821928269_0j9hz73.webp'; }}
                           />
                         ) : (
                           <span className="text-xs text-neutral-500">Chưa có ảnh bìa</span>
@@ -7765,7 +7781,7 @@ export default function AdminPage({ navigate }) {
                         src={editingArticle.coverImage}
                         alt={editingArticle.title}
                         className="w-full h-full object-cover"
-                        onError={(e) => { e.target.src = '/images/blog_workspace.jpg'; }}
+                        onError={(e) => { e.target.src = '/images/optimized/spaces_1792821928269_0j9hz73.webp'; }}
                       />
                     </div>
                   )}

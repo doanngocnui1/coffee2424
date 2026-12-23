@@ -112,9 +112,31 @@ export function parseTrafficSource() {
   }
 }
 
-// 3. Hàng đợi sự kiện & Bộ gom nhóm phân tích
-let eventQueue = [];
+// 3. Hàng đợi sự kiện & Bộ gom nhóm phân tích (Gom lô & Giãn tần suất để tiết kiệm băng thông Supabase)
+let eventQueue = (() => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem(LOCAL_ANALYTICS_QUEUE);
+    if (saved) {
+      const arr = JSON.parse(saved);
+      if (Array.isArray(arr)) return arr.slice(-30);
+    }
+  } catch (_) {}
+  return [];
+})();
 let isSyncing = false;
+const ANALYTICS_FLUSH_COOLDOWN_MS = 60 * 1000; // Tối thiểu 60 giây mới đồng bộ Cloud 1 lần (trừ khi đóng trang)
+
+function persistQueue() {
+  if (typeof window === 'undefined') return;
+  try {
+    if (eventQueue.length === 0) {
+      localStorage.removeItem(LOCAL_ANALYTICS_QUEUE);
+    } else {
+      localStorage.setItem(LOCAL_ANALYTICS_QUEUE, JSON.stringify(eventQueue.slice(-30)));
+    }
+  } catch (_) {}
+}
 
 // Đọc dữ liệu phân tích hiện tại từ Supabase
 export async function getCloudAnalytics() {
@@ -136,12 +158,24 @@ export async function getCloudAnalytics() {
 }
 
 // Gửi dữ liệu phân tích lên Supabase Cloud (Gộp vào id = 'analytics')
-export async function flushAnalyticsToCloud() {
+export async function flushAnalyticsToCloud(force = false) {
   if (eventQueue.length === 0 || isSyncing) return;
+
+  if (!force && typeof window !== 'undefined') {
+    try {
+      const lastFlush = Number(sessionStorage.getItem('coffee2424_analytics_last_flush') || 0);
+      if (Date.now() - lastFlush < ANALYTICS_FLUSH_COOLDOWN_MS && eventQueue.length < 10) {
+        persistQueue();
+        return;
+      }
+    } catch (_) {}
+  }
+
   isSyncing = true;
 
   const batch = [...eventQueue];
   eventQueue = [];
+  persistQueue();
 
   try {
     // 1. Kéo dữ liệu analytics hiện tại từ Supabase
@@ -294,12 +328,16 @@ export async function flushAnalyticsToCloud() {
         data: currentAnalytics,
         updated_at: new Date().toISOString()
       }, { onConflict: 'id' });
+      try {
+        sessionStorage.setItem('coffee2424_analytics_last_flush', String(Date.now()));
+      } catch (_) {}
     }
 
   } catch (err) {
     console.warn('Lỗi đồng bộ analytics lên Supabase:', err);
     // Giới hạn hàng đợi tối đa 20 sự kiện để không gây nghẽn bộ nhớ
     eventQueue = [...batch, ...eventQueue].slice(0, 20);
+    persistQueue();
   } finally {
     isSyncing = false;
   }
@@ -332,8 +370,11 @@ export function trackPageView(path = window.location.pathname, title = document.
     timestamp: new Date().toISOString()
   });
 
-  // Tự động đẩy sau 3 giây hoặc gom nhóm
-  setTimeout(flushAnalyticsToCloud, 3000);
+  // Gom vào hàng đợi nội bộ, chỉ đồng bộ khi đủ lô hoặc lúc rời trang
+  persistQueue();
+  if (eventQueue.length >= 10) {
+    flushAnalyticsToCloud(false);
+  }
 }
 
 /**
@@ -352,7 +393,7 @@ export function trackDwellTime(path, seconds) {
     timestamp: new Date().toISOString()
   });
 
-  flushAnalyticsToCloud();
+  persistQueue();
 }
 
 /**
@@ -395,8 +436,10 @@ export function trackClick(targetName, targetType = 'button', path = window.loca
     timestamp: new Date().toISOString()
   });
 
-  // Gửi sớm các click quan trọng
-  setTimeout(flushAnalyticsToCloud, 1000);
+  persistQueue();
+  if (eventQueue.length >= 10) {
+    flushAnalyticsToCloud(false);
+  }
 }
 
 // 5. Global Listener khởi động tự động khi website chạy
@@ -458,16 +501,16 @@ export function initGlobalTracker() {
     }, 400);
   }, { passive: true });
 
-  // Tự động đẩy dữ liệu khi người dùng chuyển tab hoặc đóng trình duyệt
+  // Tự động đẩy dữ liệu theo lô khi người dùng chuyển tab hoặc đóng trình duyệt
   window.addEventListener('visibilitychange', () => {
-    if (document.hidden) flushAnalyticsToCloud();
+    if (document.hidden) flushAnalyticsToCloud(true);
   });
   window.addEventListener('beforeunload', () => {
-    flushAnalyticsToCloud();
+    flushAnalyticsToCloud(true);
   });
 
-  // Định kỳ đẩy dữ liệu mỗi 20 giây nếu có sự kiện mới
-  setInterval(flushAnalyticsToCloud, 20000);
+  // Định kỳ đẩy dữ liệu mỗi 90 giây nếu có sự kiện mới tích tụ (giảm 4.5x số request so với 20s)
+  setInterval(() => flushAnalyticsToCloud(false), 90000);
 }
 
 // Khởi tạo đối tượng Analytics trống (Bắt đầu từ số 0)

@@ -21,7 +21,7 @@ const STAGES = [
     title: 'Cánh Đồng Cà Phê',
     subtitle: 'Bình minh đại ngàn Tây Nguyên',
     desc: 'Những nương cà phê bạt ngàn đón nắng mai trong sương sớm ở độ cao 1.500m, nơi đất đỏ bazan nuôi dưỡng hạt cà phê trứ danh.',
-    image: '/images/journey_farm.jpg',
+    image: '/images/optimized/hero_hero_banner_16x9.webp',
     tag: 'Nguồn Gốc Cầu Đất & Buôn Ma Thuột',
     icon: Mountain
   },
@@ -31,7 +31,7 @@ const STAGES = [
     title: 'Hạt Cà Phê Chín Mọng',
     subtitle: 'Thu hái thủ công từng quả chín',
     desc: 'Chỉ những quả cà phê đỏ mọng đạt độ đường tối đa mới được hái tay tỉ mỉ, đảm bảo vị ngọt hậu và hương thơm tinh khiết.',
-    image: '/images/journey_cherries.jpg',
+    image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
     tag: '100% Hái Chọn Tay',
     icon: Droplets
   },
@@ -41,7 +41,7 @@ const STAGES = [
     title: 'Phơi Sấy Tự Nhiên',
     subtitle: 'Tắm nắng nhiệt đới trên giàn tre',
     desc: 'Hạt cà phê được phơi sấy thoáng khí dưới ánh nắng tự nhiên, đảo đều tay mỗi giờ để lưu giữ trọn vẹn tầng hương hoa quả mộc mạc.',
-    image: '/images/journey_drying.jpg',
+    image: '/images/optimized/spaces_1792821927554_6lshds3.webp',
     tag: 'Sơ Chế Giàn Tre Thoáng Khí',
     icon: Sun
   },
@@ -51,7 +51,7 @@ const STAGES = [
     title: 'Rang Lửa Nghệ Thuật',
     subtitle: 'Đánh thức hương thơm mộc nguyên bản',
     desc: 'Bí quyết rang mộc chuẩn profile: Hạt nổ giòn tan, chuyển màu nâu cánh gián bóng bẩy, tuyệt đối không bơ mỡ hay tạp chất.',
-    image: '/images/journey_roast.jpg',
+    image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
     tag: 'Rang Mộc Chuẩn Vị',
     icon: Flame
   },
@@ -61,7 +61,7 @@ const STAGES = [
     title: 'Xay Hạt Siêu Mịn',
     subtitle: 'Giải phóng tinh dầu thơm tươi mới',
     desc: 'Hạt cà phê chỉ được xay ngay trước lúc pha chế bằng cối xay chuyên nghiệp, giải phóng lớp tinh dầu thơm nồng nàn quyến rũ.',
-    image: '/images/journey_grind.jpg',
+    image: '/images/optimized/spaces_1792821928953_teoz7wd.webp',
     tag: 'Xay Tươi Từng Mẻ',
     icon: Sparkles
   },
@@ -71,7 +71,7 @@ const STAGES = [
     title: 'Ép Ra Ly Espresso',
     subtitle: 'Dòng chảy vàng óng & lớp Crema dày',
     desc: 'Áp suất 9 bar chuẩn mực chiết xuất dòng espresso vàng óng ả, thơm đậm đà, sẵn sàng tiếp sức cho bạn suốt đêm dài 24/7.',
-    image: '/images/journey_espresso.jpg',
+    image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
     tag: 'Chiết Xuất Hoàn Hảo',
     icon: Coffee
   }

@@ -37,42 +37,42 @@ export default function AdminGlassBackgroundManager({ config, onSaveConfig, trig
       id: 'warm_cafe',
       label: 'Quán Cà Phê Ấm Cúng',
       desc: 'Quầy bar espresso hiện đại với ánh đèn vàng ấm áp',
-      image: '/images/hero_banner.jpg',
+      image: '/images/optimized/hero_hero_banner_16x9.webp',
       presetSettings: { opacity: 0.42, blur: 6, glassBgOpacity: 0.25, glassBlur: 24 }
     },
     {
       id: 'coffee_beans',
       label: 'Hạt Cà Phê Mộc Rang Đậm',
       desc: 'Cận cảnh hạt Robusta & Arabica bóng bẩy hấp dẫn',
-      image: '/images/journey_roast.jpg',
+      image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
       presetSettings: { opacity: 0.38, blur: 5, glassBgOpacity: 0.28, glassBlur: 22 }
     },
     {
       id: 'caudat_farm',
       label: 'Nông Trại Cà Phê Cầu Đất',
       desc: 'Đồi chè và nương cà phê xanh mát, không khí trong lành',
-      image: '/images/journey_farm.jpg',
+      image: '/images/optimized/hero_hero_banner_16x9.webp',
       presetSettings: { opacity: 0.35, blur: 6, glassBgOpacity: 0.30, glassBlur: 24 }
     },
     {
       id: 'downtown_branch',
       label: 'Chi Nhánh Phố Đi Bộ Sang Trọng',
       desc: 'Không gian kính sang trọng, góc nhìn toàn cảnh phố thị',
-      image: '/images/branch_413phi.webp',
+      image: '/images/optimized/branches_1792826467238_mtv44l2.webp',
       presetSettings: { opacity: 0.45, blur: 7, glassBgOpacity: 0.22, glassBlur: 26 }
     },
     {
       id: 'night_chill',
       label: 'Góc Gaming & Thức Đêm Chill',
       desc: 'Tone màu ấm êm dịu, hoàn hảo cho cảm hứng học tập 24/24',
-      image: '/images/blog_gaming_chill.jpg',
+      image: '/images/optimized/spaces_1792821929701_tn5zznd.webp',
       presetSettings: { opacity: 0.40, blur: 6, glassBgOpacity: 0.26, glassBlur: 22 }
     },
     {
       id: 'rooftop_open',
       label: 'Rooftop Hoàng Hôn Lãng Mạn',
       desc: 'Ánh chiều tà ấm áp bao trùm toàn bộ không gian',
-      image: '/images/branch_96d5.webp',
+      image: '/images/optimized/branches_1792829084738_zx89pop.webp',
       presetSettings: { opacity: 0.42, blur: 6, glassBgOpacity: 0.24, glassBlur: 24 }
     }
   ];
@@ -436,7 +436,7 @@ export default function AdminGlassBackgroundManager({ config, onSaveConfig, trig
                 type="text" 
                 value={glassBg.image || ''} 
                 onChange={(e) => updateGlassBg('image', e.target.value)}
-                placeholder="/images/hero_banner.jpg hoặc https://..."
+                placeholder="/images/optimized/hero_hero_banner_16x9.webp hoặc https://..."
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-[#2b170e] focus:outline-none"
               />
             </div>

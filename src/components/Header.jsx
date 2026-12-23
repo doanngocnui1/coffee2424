@@ -5,7 +5,7 @@ import {
   Coffee,
   ShoppingBag 
 } from 'lucide-react';
-import { getSiteConfig } from '../data/siteConfig';
+import { getSiteConfig, openOrderOnlineWeb, DEFAULT_ORDER_URL } from '../data/siteConfig';
 
 export default function Header({ currentPath, navigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -76,8 +76,8 @@ export default function Header({ currentPath, navigate }) {
   const navLinks = (siteConfig.navMenu || []).filter(item => item.visible !== false);
 
   const handleNav = (path) => {
-    if (path === '/dathang' && siteConfig.orderOnline?.enabled !== false) {
-      window.dispatchEvent(new Event('open-branch-order-modal'));
+    if ((path === '/dathang' || path === '/order' || path === '/menu') && siteConfig.orderOnline?.enabled !== false) {
+      openOrderOnlineWeb(siteConfig.orderOnline?.url || DEFAULT_ORDER_URL);
       setMobileMenuOpen(false);
       return;
     }

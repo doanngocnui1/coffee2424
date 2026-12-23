@@ -80,7 +80,7 @@ export default function AdminNewDishesManager({ config, onSaveConfig, triggerAle
       tag: 'MÓN MỚI',
       title: 'Món Mới Đặc Sắc COFFEE 24/24',
       price: '45.000đ',
-      image: '/images/signature_drinks.jpg',
+      image: '/images/optimized/dishes_1792406173532_rzg1kt5.webp',
       cta: 'Thử Món Mới',
       link: '/dathang'
     };
@@ -450,7 +450,7 @@ export default function AdminNewDishesManager({ config, onSaveConfig, triggerAle
                         src={dish.image} 
                         alt={dish.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => { e.currentTarget.src = '/images/signature_drinks.jpg'; }}
+                        onError={(e) => { e.currentTarget.src = '/images/optimized/dishes_1792406173532_rzg1kt5.webp'; }}
                       />
                       {dish.tag && (
                         <div className="absolute top-2.5 left-2.5 z-10">
@@ -570,7 +570,7 @@ export default function AdminNewDishesManager({ config, onSaveConfig, triggerAle
                     src={dish.image} 
                     alt={dish.title}
                     className="w-full h-full object-cover"
-                    onError={(e) => { e.currentTarget.src = '/images/signature_drinks.jpg'; }}
+                    onError={(e) => { e.currentTarget.src = '/images/optimized/dishes_1792406173532_rzg1kt5.webp'; }}
                   />
                   <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex flex-col items-center justify-center gap-1.5 text-white text-xs font-bold cursor-pointer transition-opacity backdrop-blur-xs">
                     <Upload className="w-5 h-5 text-amber-400" />

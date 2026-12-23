@@ -35,7 +35,7 @@ export default function SideBanners({ config, navigate }) {
             className="relative w-full overflow-hidden rounded-[28px] border-2 border-white/80 shadow-[0_15px_40px_rgba(60,35,15,0.12)] group-hover:shadow-[0_20px_50px_rgba(60,35,15,0.22)] group-hover:border-white group-hover:scale-[1.02] transition-all duration-300 cursor-pointer bg-white/50 backdrop-blur-xl max-h-[82vh]"
           >
             <img 
-              src={left.image || '/images/poster_vertical_left.jpg'} 
+              src={left.image || '/images/optimized/promos_1792406318618_erer5hh.webp'} 
               alt={left.title || 'Poster COFFEE 24/24'} 
               loading="lazy"
               decoding="async"
@@ -102,7 +102,7 @@ export default function SideBanners({ config, navigate }) {
             className="relative w-full overflow-hidden rounded-[28px] border-2 border-white/80 shadow-[0_15px_40px_rgba(60,35,15,0.12)] group-hover:shadow-[0_20px_50px_rgba(60,35,15,0.22)] group-hover:border-white group-hover:scale-[1.02] transition-all duration-300 cursor-pointer bg-white/50 backdrop-blur-xl max-h-[82vh]"
           >
             <img 
-              src={right.image || '/images/poster_vertical_right.jpg'} 
+              src={right.image || '/images/optimized/promos_1792406324015_rce3jj8.webp'} 
               alt={right.title || 'Poster Ưu Đãi COFFEE 24/24'} 
               loading="lazy"
               decoding="async"

@@ -27,7 +27,7 @@ import { updateDocumentFavicon } from '../../data/siteConfig';
 export default function AdminSystemSettingsManager({ config, onSaveConfig, triggerAlert }) {
   const fileInputRef = useRef(null);
 
-  const [logo, setLogo] = useState(config.logo || '/images/logo.jpg');
+  const [logo, setLogo] = useState(config.logo || '/images/optimized/general_logo_cloud.webp');
   const [brandName, setBrandName] = useState(config.brandName || 'COFFEE 24/24');
   const [slogan, setSlogan] = useState(config.slogan || 'Enjoy Your Life');
   const [heroHeadline, setHeroHeadline] = useState(config.heroHeadline || 'CÀ PHÊ 24/24');
@@ -108,7 +108,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
 
   // Khôi phục logo tròn mặc định
   const handleResetDefaultLogo = () => {
-    const defaultLogoUrl = '/images/logo.jpg';
+    const defaultLogoUrl = '/images/optimized/general_logo_cloud.webp';
     setLogo(defaultLogoUrl);
     updateDocumentFavicon(defaultLogoUrl);
     setUploadStatus('✓ Đã khôi phục logo mặc định COFFEE 24/24');
@@ -120,8 +120,8 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
     e?.preventDefault();
 
     const logoData = {
-      logo: logo || '/images/logo.jpg',
-      favicon: logo || '/images/logo.jpg',
+      logo: logo || '/images/optimized/general_logo_cloud.webp',
+      favicon: logo || '/images/optimized/general_logo_cloud.webp',
       brandName: brandName.trim() || 'COFFEE 24/24',
       slogan: slogan.trim() || 'Enjoy Your Life',
       heroHeadline: heroHeadline.trim(),
@@ -148,7 +148,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
       onSaveConfig(updatedConfig);
     }
 
-    updateDocumentFavicon(logo || '/images/logo.jpg');
+    updateDocumentFavicon(logo || '/images/optimized/general_logo_cloud.webp');
     triggerAlert?.('✓ ĐÃ LƯU ĐỘC LẬP LOGO & THƯƠNG HIỆU LÊN CLOUD (id: logo)! Tuyệt đối không ảnh hưởng đến các mục khác.');
 
     setSavedSuccess(true);
@@ -239,7 +239,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
             <div className="relative mb-3">
               <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-amber-500/60 shadow-2xl bg-white p-1 flex items-center justify-center relative">
                 <img 
-                  src={logo || '/images/logo.jpg'} 
+                  src={logo || '/images/optimized/general_logo_cloud.webp'} 
                   alt="Logo Preview" 
                   className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
                 />
@@ -319,7 +319,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
                     setLogo(newUrl);
                     updateDocumentFavicon(newUrl);
                   }}
-                  placeholder="https://... hoặc /images/logo.jpg"
+                  placeholder="https://... hoặc /images/optimized/general_logo_cloud.webp"
                   className="flex-1 bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-500/60 font-mono"
                 />
                 <button
@@ -369,7 +369,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
             <div className="h-36 rounded-xl bg-[#ede6dc] p-3 flex items-center justify-center relative border border-white/40 shadow-inner">
               <div className="flex flex-col items-center gap-2 p-2 rounded-full bg-white/80 backdrop-blur-md border border-white shadow-lg">
                 <div className="w-9 h-9 rounded-full bg-[#2b170e] flex items-center justify-center p-0.5 shadow-md relative overflow-hidden">
-                  <img src={logo || '/images/logo.jpg'} alt="Logo" className="w-full h-full object-cover rounded-full" />
+                  <img src={logo || '/images/optimized/general_logo_cloud.webp'} alt="Logo" className="w-full h-full object-cover rounded-full" />
                 </div>
                 <span className="text-[9px] font-black text-[#8c5932]">35%</span>
                 <div className="w-1.5 h-6 bg-stone-300 rounded-full overflow-hidden">
@@ -399,7 +399,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
               <div className="w-full max-w-sm rounded-full bg-white/90 backdrop-blur-xl border border-white px-4 py-2 flex items-center justify-between shadow-xl">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-full bg-[#2b170e] flex items-center justify-center p-0.5 shadow-md shrink-0 overflow-hidden ring-1 ring-black/10">
-                    <img src={logo || '/images/logo.jpg'} alt="Logo" className="w-full h-full object-cover rounded-full" />
+                    <img src={logo || '/images/optimized/general_logo_cloud.webp'} alt="Logo" className="w-full h-full object-cover rounded-full" />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-black text-[#2b170e] uppercase leading-tight">
@@ -437,7 +437,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
             <div className="h-36 rounded-xl bg-slate-900 p-3 flex flex-col justify-center border border-white/10 shadow-inner">
               <div className="bg-slate-800/90 rounded-t-xl px-3 py-2 flex items-center gap-2 border-b border-slate-700 max-w-xs shadow-md">
                 <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 bg-white shadow-xs">
-                  <img src={logo || '/images/logo.jpg'} alt="Favicon" className="w-full h-full object-cover rounded-full" />
+                  <img src={logo || '/images/optimized/general_logo_cloud.webp'} alt="Favicon" className="w-full h-full object-cover rounded-full" />
                 </div>
                 <span className="text-xs font-bold text-slate-200 truncate flex-1">
                   {brandName} | {slogan}
@@ -471,7 +471,7 @@ export default function AdminSystemSettingsManager({ config, onSaveConfig, trigg
               <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md p-3 rounded-2xl border border-white shadow-md max-w-xs w-full">
                 <div className="relative shrink-0">
                   <img 
-                    src={logo || '/images/logo.jpg'} 
+                    src={logo || '/images/optimized/general_logo_cloud.webp'} 
                     alt="Footer Logo" 
                     className="w-11 h-11 rounded-full border-2 border-amber-500/40 object-cover bg-white shadow-sm"
                   />

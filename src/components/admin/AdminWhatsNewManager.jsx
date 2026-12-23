@@ -30,7 +30,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
       tag: 'MÓN MỚI',
       title: 'Matcha MK4 Latte & Cold Brew Cam Vàng',
       discount: 'GIẢM 20%',
-      image: '/images/promo_banner.jpg',
+      image: '/images/optimized/promos_1792406330432_gtr3gbp.webp',
       cta: 'Thử Món Mới',
       link: '/dathang'
     },
@@ -39,7 +39,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
       tag: 'COMBO HOT',
       title: 'Combo Sáng & Đêm Khuya 69K',
       discount: 'CHỈ 69.000đ',
-      image: '/images/signature_drinks.jpg',
+      image: '/images/optimized/dishes_1792406173532_rzg1kt5.webp',
       cta: 'Đặt Combo 69K',
       link: '/dathang'
     },
@@ -48,7 +48,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
       tag: 'GIỜ VÀNG',
       title: 'Happy Hour 16:00 - 19:00 Mỗi Ngày',
       discount: 'GIẢM 40%',
-      image: '/images/journey_espresso.jpg',
+      image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
       cta: 'Lấy Mã Giảm',
       link: '/khuyenmai'
     }
@@ -103,7 +103,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
       tag: 'MÓN MỚI',
       title: 'Món Mới Đặc Biệt COFFEE 24/24',
       discount: 'GIẢM 20%',
-      image: '/images/signature_drinks.jpg',
+      image: '/images/optimized/dishes_1792406173532_rzg1kt5.webp',
       cta: 'Thử Món Mới',
       link: '/dathang'
     };
@@ -462,7 +462,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
                 {/* 3:4 Poster Preview Box */}
                 <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-inner group">
                   <img
-                    src={item.image || '/images/promo_banner.jpg'}
+                    src={item.image || '/images/optimized/promos_1792406330432_gtr3gbp.webp'}
                     alt={item.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -587,7 +587,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
                       type="text"
                       value={item.image || ''}
                       onChange={(e) => handleUpdateField(idx, 'image', e.target.value)}
-                      placeholder="/images/promo_banner.jpg hoặc link https://..."
+                      placeholder="/images/optimized/promos_1792406330432_gtr3gbp.webp hoặc link https://..."
                       className="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 text-xs font-mono truncate focus:border-amber-500 focus:outline-none"
                     />
                   </div>
@@ -696,7 +696,7 @@ export default function AdminWhatsNewManager({ config, onSaveConfig, triggerAler
                       <div className="rounded-[28px] overflow-hidden p-3 bg-white/80 border border-white/90 shadow-md flex flex-col justify-between h-full">
                         <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-stone-900 shadow-inner">
                           <img
-                            src={item.image || '/images/promo_banner.jpg'}
+                            src={item.image || '/images/optimized/promos_1792406330432_gtr3gbp.webp'}
                             alt={item.title}
                             className="w-full h-full object-cover"
                           />

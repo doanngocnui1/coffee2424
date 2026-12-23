@@ -56,7 +56,7 @@ export default function AdminHeroSlideManager({ config, onSaveConfig, triggerAle
 
   // Background Media State
   const [mediaType, setMediaType] = useState(currentBanner.type || 'auto');
-  const [mediaUrl, setMediaUrl] = useState(currentBanner.mediaUrl || '/images/hero_banner.jpg');
+  const [mediaUrl, setMediaUrl] = useState(currentBanner.mediaUrl || '/images/optimized/hero_hero_banner_16x9.webp');
   const [clickLink, setClickLink] = useState(currentBanner.link || '/dathang');
   const [altText, setAltText] = useState(currentBanner.alt || 'COFFEE 24/24');
   const [fixedBackground, setFixedBackground] = useState(currentBanner.fixedBackground || false);
@@ -523,12 +523,12 @@ export default function AdminHeroSlideManager({ config, onSaveConfig, triggerAle
 
   // Preset library background photos
   const libraryBackgrounds = [
-    { label: 'Quầy Bar Espresso & Barista', url: '/images/hero_banner.jpg' },
-    { label: 'Chi Nhánh 413 Phan Huy Ích (Thực tế)', url: '/images/branch_413phi.webp' },
-    { label: 'Cold Brew & Trái Cây Mới', url: '/images/promo_banner.jpg' },
-    { label: 'Hạt Cà Phê Mộc Rang Đậm', url: '/images/journey_roast.jpg' },
-    { label: 'Nông Trại Cầu Đất Đà Lạt', url: '/images/journey_farm.jpg' },
-    { label: 'Pha Chế Thủ Công Thả Chậm', url: '/images/blog_brewing.jpg' }
+    { label: 'Quầy Bar Espresso & Barista', url: '/images/optimized/hero_hero_banner_16x9.webp' },
+    { label: 'Chi Nhánh 413 Phan Huy Ích (Thực tế)', url: '/images/optimized/branches_1792826467238_mtv44l2.webp' },
+    { label: 'Cold Brew & Trái Cây Mới', url: '/images/optimized/promos_1792406330432_gtr3gbp.webp' },
+    { label: 'Hạt Cà Phê Mộc Rang Đậm', url: '/images/optimized/offerings_1792491923412_qmbuc2p.webp' },
+    { label: 'Nông Trại Cầu Đất Đà Lạt', url: '/images/optimized/hero_hero_banner_16x9.webp' },
+    { label: 'Pha Chế Thủ Công Thả Chậm', url: '/images/optimized/offerings_1792491923412_qmbuc2p.webp' }
   ];
 
   // Save all canvas design to siteConfig

@@ -10,7 +10,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export const ALL_PERMISSIONS = [
   { id: 'homeSections', label: 'Bố Cục & Thêm Thành Phần', group: 'Trang Chủ', desc: 'Thêm, xóa, sắp xếp thứ tự và cấu hình các khối thành phần Trang Chủ' },
-  { id: 'orderOnline', label: 'Web Đặt Hàng (KiotViet)', group: 'Trang Chủ', desc: 'Cấu hình link web bán hàng KiotViet & tự động chuyển hướng khi đặt món' },
+  { id: 'orderOnline', label: 'Web Đặt Hàng (iPOS)', group: 'Trang Chủ', desc: 'Cấu hình link web bán hàng iPOS & tự động chuyển hướng khi đặt món' },
   { id: 'heroSlide', label: 'Hero Slide 1 & Hình Ảnh', group: 'Trang Chủ', desc: 'Tùy chỉnh hình ảnh ly cà phê, chữ, màu sắc, hiệu ứng' },
   { id: 'glassBg', label: 'Hình Nền & Kính Mờ', group: 'Trang Chủ', desc: 'Đổi hình nền phía sau lớp kính mờ, độ mờ xuyên thấu' },
   { id: 'newDishes', label: 'Món Mới Trình Làng', group: 'Trang Chủ', desc: 'Quản lý danh sách poster món mới 3x4 Trang Chủ' },

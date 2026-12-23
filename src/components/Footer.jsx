@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Mail, BookOpen, QrCode, PhoneCall, ArrowUpRight, ExternalLink } from 'lucide-react';
-import { getSiteConfig } from '../data/siteConfig';
+import { getSiteConfig, DEFAULT_ORDER_URL } from '../data/siteConfig';
 import SocialFollowSection from './SocialFollowSection';
 
 export default function Footer({ currentPath = '/', navigate }) {
@@ -39,7 +39,7 @@ export default function Footer({ currentPath = '/', navigate }) {
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <img 
-                    src={config.logo || "/images/logo.jpg"} 
+                    src={config.logo || "/images/optimized/general_logo_cloud.webp"} 
                     alt={`${config.brandName || "COFFEE 24/24"} Logo`} 
                     className="w-12 h-12 rounded-full border-2 border-amber-500/40 object-cover bg-white shadow-md"
                   />
@@ -233,33 +233,19 @@ export default function Footer({ currentPath = '/', navigate }) {
                 </div>
               )}
 
-              {/* Nếu admin chọn chế độ 'both' */}
-              {config.zaloOA?.displayMode === 'both' && (
+              {/* Nếu admin chọn chế độ 'both' hoặc 'branch_menu_only' -> hiển thị nút đặt hàng iPOS thay cho QR KiotViet cũ */}
+              {(config.zaloOA?.displayMode === 'both' || config.zaloOA?.displayMode === 'branch_menu_only') && (
                 <div className="pt-2 border-t border-white/60">
-                  <p className="text-xs font-bold text-[#8c5932] uppercase tracking-wider mb-2">Hoặc Quét Menu Tại Bàn:</p>
-                  <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                    <div className="bg-white/70 p-2.5 rounded-xl border border-white/90 shadow-2xs">
-                      <img src="/images/qr_menu_table.png" alt="QR 413PHI" className="w-12 h-12 bg-white p-0.5 rounded-lg mx-auto border border-stone-200" />
-                      <span className="text-[11px] text-[#2b170e] font-bold block mt-1">413PHI</span>
-                    </div>
-                    <div className="bg-white/70 p-2.5 rounded-xl border border-white/90 shadow-2xs">
-                      <img src="/images/qr_menu_96d5.png" alt="QR 96D5" className="w-12 h-12 bg-white p-0.5 rounded-lg mx-auto border border-stone-200" />
-                      <span className="text-[11px] text-[#2b170e] font-bold block mt-1">96D5</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {config.zaloOA?.displayMode === 'branch_menu_only' && (
-                <div className="grid grid-cols-2 gap-3 text-center text-xs">
-                  <div className="bg-white/70 p-3.5 rounded-2xl border border-white/90 shadow-sm">
-                    <img src="/images/qr_menu_table.png" alt="QR 413PHI" className="w-18 h-18 bg-white p-1 rounded-xl mx-auto border border-stone-200" />
-                    <span className="text-xs sm:text-sm text-[#2b170e] font-bold block mt-2">Menu 413PHI</span>
-                  </div>
-                  <div className="bg-white/70 p-3.5 rounded-2xl border border-white/90 shadow-sm">
-                    <img src="/images/qr_menu_96d5.png" alt="QR 96D5" className="w-18 h-18 bg-white p-1 rounded-xl mx-auto border border-stone-200" />
-                    <span className="text-xs sm:text-sm text-[#2b170e] font-bold block mt-2">Menu 96D5</span>
-                  </div>
+                  <p className="text-xs font-bold text-[#8c5932] uppercase tracking-wider mb-2">Đặt Món Online (iPOS):</p>
+                  <a
+                    href={config.orderOnline?.url || DEFAULT_ORDER_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full py-2.5 px-4 rounded-2xl bg-[#2b170e] hover:bg-[#3d2115] text-amber-200 text-xs sm:text-sm font-black tracking-wide shadow-xs hover:shadow-md transition-all inline-flex items-center justify-center gap-2 active:scale-95"
+                  >
+                    <span>Mở Trang Đặt Món iPOS</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-amber-200" />
+                  </a>
                 </div>
               )}
             </div>

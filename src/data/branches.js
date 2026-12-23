@@ -1,45 +1,61 @@
-import { saveCloudItem, fetchCloudItem } from '../lib/supabase.js';
+import {
+  saveCloudItem,
+  fetchCloudItem,
+  fetchCloudVersionManifest,
+  consumeOnDemandRevalidateFlag
+} from '../lib/supabase.js';
+import { rewriteSupabaseMediaUrls } from './localMediaMap.js';
 
 export const DEFAULT_BRANCHES = [
   {
-    id: 'cn-96d5',
-    code: '96D5',
-    name: 'Coffee 24/24 96D5',
-    shortName: '96 Đường D5',
-    address: '96 đường D5, Phường Thạnh Mỹ Tây - Thành phố Hồ Chí Minh',
-    district: 'Bình Thạnh / Thạnh Mỹ Tây',
-    hotline: '0347374858',
-    hours: 'Mở cửa 24/7',
-    status: 'Đang mở cửa',
-    image: '/images/branch_96d5.webp',
-    aspectRatio: '3/4',
-    imagePosition: 'center',
-    qrImage: '/images/qr_menu_96d5.png',
-    cardImage: '/images/qr_menu_table_card_96d5.png',
-    menuUrl: 'https://coffee2424.web-store.online/menu/363827',
-    mapUrl: 'https://maps.google.com/?q=96+duong+D5+Binh+Thanh+Ho+Chi+Minh',
-    features: ['Máy lạnh 16 độ mát rượi', 'Ổ điện đầy đủ từng bàn', 'Wifi 1000mbps', 'Giữ xe miễn phí'],
-    description: 'Không gian ấm cúng, yên tĩnh'
+    "id": "cn-96d5",
+    "code": "96D5",
+    "name": "Coffee 24/24 96D5",
+    "hours": "Mở cửa 24/7",
+    "image": "/images/optimized/branches_1792829084738_zx89pop.webp",
+    "mapUrl": "https://maps.google.com/?q=96+duong+D5+Binh+Thanh+Ho+Chi+Minh",
+    "status": "Đang mở cửa",
+    "address": "96 đường D5, Phường Thạnh Mỹ Tây - Thành phố Hồ Chí Minh",
+    "hotline": "0347374858",
+    "menuUrl": "https://order.ipos.vn/?pos_parent=BRAND-F9PK",
+    "qrImage": "",
+    "district": "Bình Thạnh / Thạnh Mỹ Tây",
+    "features": [
+      "Máy lạnh 16 độ mát rượi",
+      "Ổ điện đầy đủ từng bàn",
+      "Wifi 1000mbps",
+      "Giữ xe miễn phí"
+    ],
+    "cardImage": "",
+    "shortName": "96 Đường D5",
+    "aspectRatio": "3/4",
+    "description": "Không gian ấm cúng, yên tĩnh",
+    "imagePosition": "center"
   },
   {
-    id: 'cn-413phi',
-    code: '413PHI',
-    name: 'Coffee 24/24 413PHI',
-    shortName: '413 Phan Huy Ích',
-    address: '413 Phan huy Ích, Phường An Hội Tây - Thành phố Hồ Chí Minh',
-    district: 'Gò Vấp / An Hội Tây',
-    hotline: '0986511897',
-    hours: 'Mở cửa 24/7',
-    status: 'Đang mở cửa',
-    image: '/images/branch_413phi.webp',
-    aspectRatio: '3/4',
-    imagePosition: 'center',
-    qrImage: '/images/qr_menu_table.png',
-    cardImage: '/images/qr_menu_table_card.png',
-    menuUrl: 'https://coffee2424.web-store.online/menu/363688',
-    mapUrl: 'https://maps.google.com/?q=413+Phan+Huy+Ich+Ho+Chi+Minh',
-    features: ['Máy lạnh 16 độ mát rượi', 'Ổ điện đầy đủ từng bàn', 'Wifi 1000mbps', 'Giữ xe miễn phí'],
-    description: 'Thiết kế 3 tầng lô góc thoáng đãng'
+    "id": "cn-413phi",
+    "code": "413PHI",
+    "name": "Coffee 24/24 413PHI",
+    "hours": "Mở cửa 24/7",
+    "image": "/images/optimized/branches_1792826467238_mtv44l2.webp",
+    "mapUrl": "https://maps.google.com/?q=413+Phan+Huy+Ich+Ho+Chi+Minh",
+    "status": "Đang mở cửa",
+    "address": "413 Phan huy Ích, Phường An Hội Tây - Thành phố Hồ Chí Minh",
+    "hotline": "0986511897",
+    "menuUrl": "https://order.ipos.vn/?pos_parent=BRAND-F9PK",
+    "qrImage": "",
+    "district": "Gò Vấp / An Hội Tây",
+    "features": [
+      "Máy lạnh 16 độ mát rượi",
+      "Ổ điện đầy đủ từng bàn",
+      "Wifi 1000mbps",
+      "Giữ xe miễn phí"
+    ],
+    "cardImage": "",
+    "shortName": "413 Phan Huy Ích",
+    "aspectRatio": "3/4",
+    "description": "Thiết kế 3 tầng lô góc thoáng đãng",
+    "imagePosition": "center"
   }
 ];
 
@@ -80,24 +96,24 @@ export function getBranches() {
           .filter(b => b && !deletedIds.has(String(b.id)))
           .map(b => {
             if (b.id === 'cn-96d5') {
-              if (!b.menuUrl || b.menuUrl.includes('web-store.online') === false) {
-                b.menuUrl = 'https://coffee2424.web-store.online/menu/363827';
+              if (!b.menuUrl || b.menuUrl.includes('web-store.online')) {
+                b.menuUrl = 'https://order.ipos.vn/?pos_parent=BRAND-F9PK';
               }
-              if (!b.image || b.image === '/images/branch_rooftop.jpg') {
-                b.image = '/images/branch_96d5.webp';
+              if (!b.image || b.image === '/images/optimized/branches_1792829084738_zx89pop.webp') {
+                b.image = '/images/optimized/branches_1792829084738_zx89pop.webp';
               }
             }
             if (b.id === 'cn-413phi') {
-              if (!b.menuUrl || b.menuUrl.includes('web-store.online') === false) {
-                b.menuUrl = 'https://coffee2424.web-store.online/menu/363688';
+              if (!b.menuUrl || b.menuUrl.includes('web-store.online')) {
+                b.menuUrl = 'https://order.ipos.vn/?pos_parent=BRAND-F9PK';
               }
-              if (!b.image || b.image === '/images/branch_downtown.jpg') {
-                b.image = '/images/branch_413phi.webp';
+              if (!b.image || b.image === '/images/optimized/branches_1792826467238_mtv44l2.webp') {
+                b.image = '/images/optimized/branches_1792826467238_mtv44l2.webp';
               }
             }
             if (!b.aspectRatio) b.aspectRatio = '3/4';
             if (!b.imagePosition) b.imagePosition = 'center';
-            return b;
+            return rewriteSupabaseMediaUrls(b);
           });
       }
     }
@@ -149,10 +165,25 @@ export async function saveBranches(branches) {
 }
 
 /**
- * Đồng bộ riêng chi nhánh từ dòng 'branches' với cơ chế Timestamp thông minh
+ * Đồng bộ riêng chi nhánh từ dòng 'branches' với cơ chế Timestamp & Client Cache
  */
-export async function syncBranchesWithCloud() {
+export async function syncBranchesWithCloud(force = false) {
   try {
+    const isRevalidating = Boolean(force) || consumeOnDemandRevalidateFlag();
+    const hasLocal = typeof window !== 'undefined' && localStorage.getItem(STORAGE_BRANCHES_KEY) !== null;
+
+    if (!isRevalidating && hasLocal) {
+      const manifest = await fetchCloudVersionManifest(false);
+      if (manifest.fromCache) {
+        return getBranches();
+      }
+      const cloudVer = manifest.versions?.branches;
+      const prevVer = manifest.previousVersions?.branches;
+      if (cloudVer && cloudVer === prevVer) {
+        return getBranches();
+      }
+    }
+
     const cloudData = await fetchCloudItem('branches');
     const localDeleted = getDeletedBranchIds();
 
@@ -229,10 +260,10 @@ export function createBranch(newBranchData) {
       hotline: newBranchData.hotline || '0906916816',
       hours: newBranchData.hours || 'Mở cửa 24/7',
       status: 'Đang mở cửa',
-      image: newBranchData.image || '/images/branch_413phi.webp',
+      image: newBranchData.image || '/images/optimized/branches_1792826467238_mtv44l2.webp',
       aspectRatio: newBranchData.aspectRatio || '4/3',
       imagePosition: newBranchData.imagePosition || 'center',
-      menuUrl: newBranchData.menuUrl || 'https://coffee2424.web-store.online',
+      menuUrl: newBranchData.menuUrl || 'https://order.ipos.vn/?pos_parent=BRAND-F9PK',
       mapUrl: newBranchData.mapUrl || '',
       features: newBranchData.features || ['Phục vụ 24/7', 'Wifi tốc độ cao', 'Ổ cắm điện'],
       description: newBranchData.description || 'Không gian cà phê mở cửa 24/7 chào đón bạn.'

@@ -1105,7 +1105,7 @@ export default function AdminAnalyticsManager({ triggerAlert }) {
             </h3>
             <p className="text-xs md:text-sm text-stone-300 mt-1 max-w-3xl leading-relaxed">
               Các giải pháp giúp đưa thương hiệu <strong>Coffee 24/24</strong> lên Top 1 Google tìm kiếm khi khách tìm cà phê đêm Bình Thạnh,
-              tăng tốc độ tải trang dưới 1.5 giây và tối đa hóa tỷ lệ chuyển đổi đặt món qua KiotViet.
+              tăng tốc độ tải trang dưới 1.5 giây và tối đa hóa tỷ lệ chuyển đổi đặt món qua iPOS.
             </p>
           </div>
 
@@ -1192,7 +1192,7 @@ export default function AdminAnalyticsManager({ triggerAlert }) {
               <li className="flex items-start gap-2">
                 <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Nút KiotViet Nổi Bật:</strong> Nút "Đặt Món Giao Tận Nơi" ở góc cố định giúp khách chuyển thẳng sang giỏ hàng KiotViet mà không cần tìm kiếm.
+                  <strong>Nút iPOS Nổi Bật:</strong> Nút "Đặt Món Giao Tận Nơi" ở góc cố định giúp khách chuyển thẳng sang giỏ hàng iPOS mà không cần tìm kiếm.
                 </span>
               </li>
               <li className="flex items-start gap-2">

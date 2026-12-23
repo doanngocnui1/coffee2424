@@ -47,7 +47,7 @@ export const COMPONENT_PRESET_LIBRARY = [
       title: 'Không Gian Thưởng Thức Cà Phê Mộc 24/7',
       subtitle: 'Trải nghiệm phong cách sống năng động cùng Coffee 24/24',
       description: 'Dù là sáng sớm ngắm phố phường hay đêm muộn chạy deadline, chúng tôi luôn sẵn sàng phục vụ bạn với không gian tiện nghi nhất.',
-      image: '/images/hero_banner.jpg',
+      image: '/images/optimized/hero_hero_banner_16x9.webp',
       layout: 'image-right', // 'image-left' | 'image-right' | 'full-width'
       buttonText: 'Khám Phá Ngay',
       buttonLink: '/dathang',
@@ -99,7 +99,7 @@ export const COMPONENT_PRESET_LIBRARY = [
       title: 'Một Ngày Tại COFFEE 24/24',
       subtitle: 'Xem không gian học tập và làm việc sôi động từ sáng đến đêm',
       videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-      thumbnail: '/images/hero_banner.jpg'
+      thumbnail: '/images/optimized/hero_hero_banner_16x9.webp'
     }
   },
   {
@@ -748,7 +748,7 @@ export default function AdminHomeSectionsManager({ config, onSaveConfig, trigger
                     <div className="flex items-center gap-3">
                       <div className="w-20 h-16 rounded-xl overflow-hidden bg-stone-200 shrink-0">
                         <img 
-                          src={editingSection.data?.image || '/images/hero_banner.jpg'} 
+                          src={editingSection.data?.image || '/images/optimized/hero_hero_banner_16x9.webp'} 
                           alt="Banner" 
                           className="w-full h-full object-cover"
                         />

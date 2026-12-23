@@ -1,862 +1,1104 @@
-import { saveCloudSiteConfig, fetchCloudSiteConfig, fetchCloudItem, saveCloudItem, isLocalhost } from '../lib/supabase.js';
+import {
+  saveCloudSiteConfig,
+  fetchCloudSiteConfig,
+  fetchCloudItem,
+  saveCloudItem,
+  fetchCloudVersionManifest,
+  fetchCloudItemsByIds,
+  getCloudCacheMeta,
+  consumeOnDemandRevalidateFlag,
+  resetOnDemandRevalidateFlag,
+  clearMediaBrowserCache,
+  isLocalhost
+} from '../lib/supabase.js';
+import { rewriteMediaUrl, rewriteSupabaseMediaUrls } from './localMediaMap.js';
 
+export const DEFAULT_ORDER_URL = 'https://order.ipos.vn/?pos_parent=BRAND-F9PK';
 export const STORAGE_KEY = 'coffee2424_site_config';
 
 export const DEFAULT_SITE_CONFIG = {
-  brandName: 'COFFEE 24/24',
-  slogan: 'Enjoy Your Life',
-  logo: '/images/logo.jpg',
-  favicon: '/images/logo.jpg',
-  heroHeadline: 'COFFEE 24/24',
-  heroSubheadline: 'Hương vị cà phê nguyên bản, đậm đà và tinh tế.',
-  hotlineGeneral: '0906 916 816',
-  hotlinePHI: '0986511897',
-  hotlineD5: '0347374858',
-  email: 'contact@coffee2424.com',
-  announcementBar: {
-    enabled: false,
-    text: '⚡ Thưởng thức bộ sưu tập cà phê mộc & specialty mới nhất tại Coffee 24/24!',
-    linkPath: '/dathang'
+  "logo": "/images/optimized/general_logo_cloud.webp",
+  "email": "doanngocnui.2424@gmail.com",
+  "slogan": "Enjoy Your Life",
+  "zaloOA": {
+    "url": "https://zalo.me/197464281190102692",
+    "desc": "Quét mã QR bằng Zalo hoặc nhấn nút để quan tâm OA, nhận ngay ưu đãi thành viên & hỗ trợ 24/7.",
+    "oaId": "197464281190102692",
+    "badge": "KẾT NỐI CHÍNH THỨC",
+    "title": "Zalo Official Account",
+    "oaName": "COFFEE 24/24",
+    "enabled": true,
+    "qrImage": "/images/qr_zalo_oa.png",
+    "buttonText": "Mở Zalo OA Nhận Ưu Đãi",
+    "displayMode": "zalo_only"
   },
-  // 0. Quản lý Web Đặt Hàng Trực Tuyến & Liên Kết KiotViet (Mở web khi nhấn Đặt hàng, Đặt món, Thực đơn)
-  orderOnline: {
-    enabled: true, // Khi bật: mọi nút Đặt Hàng, Đặt Món, Thực Đơn sẽ tự động mở trang web bán hàng KiotViet
-    url: 'https://coffee2424.web-store.online', // Ô nhập địa chỉ web đặt hàng chính bên KiotViet
-    openMode: 'new_tab', // 'new_tab' | 'same_tab'
-    buttonText: 'Mở Web Đặt Hàng KiotViet',
-    disableLocalMenus: true, // Tắt hiển thị các món menu thủ công trên web
-    branch413PhiUrl: 'https://coffee2424.web-store.online/menu/363688',
-    branch96D5Url: 'https://coffee2424.web-store.online/menu/363827'
-  },
-  // 1. Ảnh Bìa / GIF / Video Hero 16:9 & Thiết Kế Trực Quan (Canvas Studio) - Xóa ảnh mẫu quầy bar cũ để không gây chậm trễ
-  heroBanner16x9: {
-    type: 'auto', // 'auto' | 'image' | 'gif' | 'video'
-    mediaUrl: '',
-    link: '/dathang',
-    alt: 'COFFEE 24/24 - Không Gian Cà Phê 24/7',
-    fixedBackground: false,
-    mobileAspectRatio: 'full', // 'full' | '3/4' | '4/5' | '1/1' | '16/9'
-    filter: {
-      brightness: 100,
-      contrast: 100,
-      saturation: 100,
-      blur: 0,
-      overlayDarkness: 10,
-      overlayColor: '#000000',
-      vignette: true
+  "favicon": "/images/optimized/general_logo_cloud.webp",
+  "navMenu": [
+    {
+      "id": "home",
+      "path": "/",
+      "label": "Trang Chủ",
+      "visible": true
     },
-    layers: []
-  },
-  // Quản lý chi tiết Hero Slide (Dữ liệu cũ dự phòng)
-  heroSection: {
-    enabled: true,
-    badge: {
-      enabled: true,
-      text: 'COFFEE 24/24 · ENJOY YOUR LIFE',
-      textColor: '#704f38',
-      bgColor: 'rgba(255, 255, 255, 0.75)',
-      showDot: true,
-      dotColor: '#10b981'
+    {
+      "id": "order",
+      "path": "/dathang",
+      "label": "Thực Đơn",
+      "visible": true
     },
-    headline: {
-      enabled: true,
-      line1: 'Coffee',
-      line2: 'The Best For You',
-      size: 'large', // 'normal' | 'medium' | 'large' | 'huge'
-      colorScheme: 'classic', // 'classic' | 'amber_gold' | 'pure_dark' | 'gradient_sunset' | 'custom'
-      colorLine1: '#2b170e',
-      colorLine2: '#3d2215',
-      effect: 'none', // 'none' | 'glow' | 'shadow' | 'shine'
-      animation: 'fade_in' // 'none' | 'fade_in' | 'slide_up'
+    {
+      "id": "promo",
+      "path": "/khuyenmai",
+      "label": "Khuyến Mãi",
+      "visible": true
     },
-    description: {
-      enabled: true,
-      text: 'Robusta & Arabica rang mộc nguyên chất, hòa quyện lớp bọt sữa thanh trùng sánh mịn vẽ hình trái tim nghệ thuật.',
-      size: 'normal', // 'small' | 'normal' | 'large'
-      color: '#5a4233'
+    {
+      "id": "about",
+      "path": "/gioithieu",
+      "label": "Giới Thiệu",
+      "visible": true
     },
-    ctaButton: {
-      enabled: true,
-      text: 'Xem Menu',
-      link: '/dathang',
-      colorScheme: 'espresso', // 'espresso' | 'amber' | 'gradient_rich' | 'dark'
-      shimmer: true
+    {
+      "id": "career",
+      "path": "/tuyendung",
+      "label": "Tuyển Dụng",
+      "visible": true
     },
-    originBadge: {
-      enabled: true,
-      text: 'Cầu Đất Farm',
-      showIcon: true
-    },
-    ratingBadge: {
-      enabled: true,
-      rating: '4.9 ★',
-      subtext: '(1.2k+ đánh giá)',
-      animation: 'float_reverse'
-    },
-    freshBadge: {
-      enabled: true,
-      text: 'Pha Tươi 24/7',
-      animation: 'float_slow'
-    },
-    drinkPill: {
-      enabled: true,
-      drinkName: 'CAPPUCCINO LATTE ART',
-      priceText: '45.000đ • Signature',
-      animation: 'float_reverse'
-    },
-    imageStyle: {
-      scale: 100, // 70 to 140
-      opacity: 100, // 20 to 100
-      brightness: 100, // 50 to 150
-      contrast: 100, // 50 to 150
-      saturation: 115, // 0 to 200
-      blur: 0, // 0 to 10
-      shape: 'cup_saucer', // 'cup_saucer' | 'squircle' | 'circle_plain' | 'rounded_card'
-      animation: 'float_slow', // 'none' | 'float_slow' | 'pulse' | 'steam_drift' | 'tilt'
-      showSteam: true,
-      showSaucer: true,
-      showGlowAura: true
-    },
-    items: [
+    {
+      "id": "blog",
+      "path": "/baiviet",
+      "label": "Bài Viết",
+      "visible": true
+    }
+  ],
+  "aboutPage": {
+    "missions": [
       {
-        id: 1,
-        title: 'Coffee',
-        subtitle: 'The Best For You',
-        drinkName: 'Cappuccino Latte Art',
-        desc: 'Robusta & Arabica rang mộc nguyên chất, hòa quyện lớp bọt sữa thanh trùng sánh mịn vẽ hình trái tim nghệ thuật.',
-        image: '/images/signature_drinks.jpg',
-        price: '45.000đ',
-        badge: 'Signature',
-        rating: '4.9 ★',
-        origin: 'Cầu Đất Farm'
+        "id": "student",
+        "desc": "Bàn gỗ dài rộng rãi cho nhóm 8-12 bạn, ổ cắm từng ghế, wifi gigabit kéo file nặng cực nhanh. Không lo ký túc xá đóng cửa, không gian yên tĩnh học tập xuyên đêm.",
+        "title": "Sinh Viên Học Nhóm & Làm Đồ Án"
       },
       {
-        id: 2,
-        title: 'Cold Brew',
-        subtitle: 'Pure & Refreshing',
-        drinkName: 'Cold Brew Cam Vàng',
-        desc: 'Ủ lạnh 24 giờ thơm hương hoa quả nhiệt đới, hòa cùng cam vàng mọng nước mang đến vị chua ngọt thanh khiết.',
-        image: '/images/promo_banner.jpg',
-        price: '49.000đ',
-        badge: 'Món Mới',
-        rating: '5.0 ★',
-        origin: 'Đắk Lắk Blend'
+        "id": "freelancer",
+        "desc": "Thoát khỏi 4 bức tường phòng trọ chật hẹp và văn phòng gò bó. Ghế đệm êm ái chống mỏi lưng, điều hòa mát lạnh 24/24 giúp bật tung cảm hứng sáng tạo.",
+        "title": "Dân Chạy Deadline & Freelancer"
       },
       {
-        id: 3,
-        title: 'Espresso',
-        subtitle: 'Wake Up Your Passion',
-        drinkName: 'Cà Phê Sữa Đá 24/24',
-        desc: 'Hạt cà phê nguyên bản Đắk Lắk đậm đà, phối sữa đặc béo ngậy ngọt sâu, tiếp lửa làm việc và sáng tạo xuyên đêm.',
-        image: '/images/journey_espresso.jpg',
-        price: '35.000đ',
-        badge: 'Bestseller',
-        rating: '4.9 ★',
-        origin: 'Rang Mộc 100%'
+        "id": "business",
+        "desc": "Không gian lịch sự, hiện đại, phân khu tách biệt lý tưởng cho các buổi đàm phán hợp đồng, gặp gỡ đối tác quốc tế hoặc bàn bạc dự án startup xuyên múi giờ.",
+        "title": "Giao Lưu & Hợp Tác Kinh Doanh"
+      },
+      {
+        "id": "chill",
+        "desc": "Một góc sofa êm ái ngả lưng, cắm tai nghe leo vài ván game với wifi ping thấp, nhâm nhi ly nước ngon để tâm trí được xả hơi sau chuỗi ngày làm việc căng thẳng.",
+        "title": "Góc Nhỏ Xả Stress 1 Mình"
       }
-    ]
+    ],
+    "amenities": [
+      {
+        "id": "power",
+        "desc": "Ổ cắm 3 chấu đa năng tại 100% bàn ghế, thoải mái cắm laptop gaming, sạc nhanh điện thoại.",
+        "title": "Ổ Điện Từng Vị Trí Ngồi"
+      },
+      {
+        "id": "wifi",
+        "desc": "Hệ thống Mesh chuyên dụng, ping game cực thấp, tải file thiết kế nặng hay họp Zoom mượt mà.",
+        "title": "Wifi Gigabit Băng Thông Khủng"
+      },
+      {
+        "id": "ac",
+        "desc": "Duy trì liên tục 22 - 24°C suốt ngày đêm kèm hệ thống lọc khí trong lành, sảng khoái.",
+        "title": "Máy Lạnh 24/24 Mát Rượi"
+      },
+      {
+        "id": "chair",
+        "desc": "Thiết kế chuẩn độ cao công thái học, nệm ngồi êm ái nâng đỡ cột sống dù ngồi làm việc 8 tiếng.",
+        "title": "Bàn Ghế Êm Ái Chống Mỏi Lưng"
+      },
+      {
+        "id": "coffee",
+        "desc": "100% hạt Robusta Đắk Lắk & Arabica Cầu Đất nguyên chất, không phụ gia, giữ tỉnh táo lành mạnh.",
+        "title": "Nước Ngon Rang Mộc Chuẩn Vị"
+      },
+      {
+        "id": "kitchen",
+        "desc": "Mì xào trứng bò bốc khói, mì gói xúc xích ốp la, bánh mì que Hải Phòng giòn cay, bánh croissant nướng nóng.",
+        "title": "Bếp Đêm Phục Vụ 24/7"
+      }
+    ],
+    "heroBadge": "Câu Chuyện Thương Hiệu COFFEE 24/24",
+    "heroTitle": "COFFEE 24/24 Sinh Ra Là Để Giải Quyết Vấn Đề Gì Cho Bạn?",
+    "heroSubtitle": "Chúng tôi không chỉ phục vụ những tách cà phê thơm ngon, mà kiến tạo một trạm dừng chân tiện nghi 24/7 – nơi bạn tự do học tập, làm việc, kết nối và nạp lại năng lượng sống mà không bị bất kỳ rào cản nào bó buộc.",
+    "missionsDesc": "Dù bạn là ai và đến vào khung giờ nào, COFFEE 24/24 luôn có một góc hoàn hảo đón chào bạn.",
+    "amenitiesDesc": "Được đầu tư bài bản để mang đến trải nghiệm thâu đêm thoải mái và hiệu quả tối đa.",
+    "missionsTitle": "Không Gian Dành Riêng Cho Bạn",
+    "amenitiesTitle": "Trang Bị Tận Răng Phục Vụ 24/24",
+    "missionsSubtitle": "SỨ MỆNH PHỤC VỤ",
+    "amenitiesSubtitle": "TIỆN NGHI 5 SAO"
   },
-  // 2. Quản lý Hình Nền Phía Sau Lớp Kính Mờ & Độ Trong Suốt Nhìn Thấu
-  glassBackground: {
-    enabled: true,
-    image: '/images/journey_farm.jpg',
-    preset: 'warm_cafe',
-    opacity: 0.38,
-    blur: 6,
-    brightness: 95,
-    contrast: 105,
-    saturate: 110,
-    overlayColor: '#ede6dc',
-    overlayOpacity: 0.30,
-    glassBlur: 24,
-    glassBgOpacity: 0.28,
-    glassBorderOpacity: 0.65,
-    showAmbientOrbs: true,
-    animation: 'none'
+  "brandName": "COFFEE 24/24",
+  "hotlineD5": "0347374858",
+  "hotlinePHI": "0986511897",
+  "careersPage": {
+    "stats": [
+      {
+        "label": "VỊ TRÍ MỞ TUYỂN",
+        "value": "3",
+        "highlight": false
+      },
+      {
+        "label": "MÔI TRƯỜNG NĂNG ĐỘNG",
+        "value": "24/7",
+        "highlight": false
+      },
+      {
+        "label": "PHẢN HỒI HỒ SƠ",
+        "value": "24 Giờ",
+        "highlight": true
+      }
+    ],
+    "badges": [
+      {
+        "icon": "coffee",
+        "text": "Cà phê miễn phí mỗi ca"
+      },
+      {
+        "icon": "award",
+        "text": "Phụ cấp ca đêm & thưởng KPI"
+      },
+      {
+        "icon": "shield",
+        "text": "BHXH đầy đủ & ESOP quản lý"
+      }
+    ],
+    "heroBadge": "CƠ HỘI NGHỀ NGHIỆP 24/24",
+    "heroTitle": "GIA NHẬP ĐỘI NGŨ",
+    "showStats": true,
+    "showBadges": true,
+    "hotlineText": "0906 911 360 (Ms. Huyền)",
+    "showHotline": true,
+    "hotlineLabel": "Hotline Phòng Tuyển Dụng:",
+    "hotlinePhone": "0906 911 360",
+    "googleSheetId": "1dt8IW_QR7ap30BaEwPkKNa38QNt0k_i4zpomMlGiKYE",
+    "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1dt8IW_QR7ap30BaEwPkKNa38QNt0k_i4zpomMlGiKYE/edit?gid=0#gid=0",
+    "showFormInHero": true,
+    "googleScriptUrl": "https://script.google.com/macros/s/AKfycbx9o1BAwhYn6xA6voYaJACoRsFtkrSrGrAVUkxyyeTFcYHWLOrUGNACr-82kYCBXF5P/exec",
+    "heroDescription": "COFFEE 24/24 chào đón các nhân tài ở mọi vị trí từ Ban Điều Hành, Văn Phòng đến Khối Cửa Hàng Vận Hành 24/7. Môi trường trẻ trung, chế độ đãi ngộ cạnh tranh và lộ trình thăng tiến rõ ràng.",
+    "heroTitleHighlight": "COFFEE 24/24",
+    "googleDriveFolderId": "1s2L6e8FhQ5rgeYgfIkoHZHTwV8sOOhz-",
+    "googleDriveFolderUrl": "https://drive.google.com/drive/folders/1s2L6e8FhQ5rgeYgfIkoHZHTwV8sOOhz-"
   },
-  // 2 Side Vertical Promotional Posters
-  sideBanners: {
-    enabled: false,
-    left: {
-      title: 'MÓN MỚI',
-      showTitle: true,
-      subtitle: 'Cold Brew Cam Vàng',
-      showSubtitle: true,
-      desc: 'Ủ lạnh 24 giờ thơm mát sảng khoái',
-      showBadge: true,
-      badge: 'NEW',
-      image: '/images/poster_vertical_left.jpg',
-      link: '/dathang'
+  "heroSection": {
+    "badge": {
+      "text": "COFFEE 24/24 · ENJOY YOUR LIFE",
+      "bgColor": "rgba(255, 255, 255, 0.75)",
+      "enabled": true,
+      "showDot": true,
+      "dotColor": "#10b981",
+      "textColor": "#704f38"
     },
-    right: {
-      title: 'COMBO HOT',
-      showTitle: true,
-      subtitle: 'Cà Phê & Croissant',
-      showSubtitle: true,
-      desc: 'Combo sáng năng lượng chỉ 69K',
-      showBadge: true,
-      badge: '69K',
-      image: '/images/poster_vertical_right.jpg',
-      link: '/khuyenmai'
+    "items": [
+      {
+        "id": 1,
+        "desc": "Robusta & Arabica rang mộc nguyên chất, hòa quyện lớp bọt sữa thanh trùng sánh mịn vẽ hình trái tim nghệ thuật.",
+        "badge": "Signature",
+        "image": "/images/optimized/dishes_1792406173532_rzg1kt5.webp",
+        "price": "45.000đ",
+        "title": "Coffee",
+        "origin": "Cầu Đất Farm",
+        "rating": "4.9 ★",
+        "subtitle": "The Best For You",
+        "drinkName": "Cappuccino Latte Art"
+      },
+      {
+        "id": 2,
+        "desc": "Ủ lạnh 24 giờ thơm hương hoa quả nhiệt đới, hòa cùng cam vàng mọng nước mang đến vị chua ngọt thanh khiết.",
+        "badge": "Món Mới",
+        "image": "/images/optimized/promos_1792406330432_gtr3gbp.webp",
+        "price": "49.000đ",
+        "title": "Cold Brew",
+        "origin": "Đắk Lắk Blend",
+        "rating": "5.0 ★",
+        "subtitle": "Pure & Refreshing",
+        "drinkName": "Cold Brew Cam Vàng"
+      },
+      {
+        "id": 3,
+        "desc": "Hạt cà phê nguyên bản Đắk Lắk đậm đà, phối sữa đặc béo ngậy ngọt sâu, tiếp lửa làm việc và sáng tạo xuyên đêm.",
+        "badge": "Bestseller",
+        "image": "/images/optimized/offerings_1792491923412_qmbuc2p.webp",
+        "price": "35.000đ",
+        "title": "Espresso",
+        "origin": "Rang Mộc 100%",
+        "rating": "4.9 ★",
+        "subtitle": "Wake Up Your Passion",
+        "drinkName": "Cà Phê Sữa Đá 24/24"
+      }
+    ],
+    "enabled": true,
+    "headline": {
+      "size": "large",
+      "line1": "Coffee",
+      "line2": "The Best For You",
+      "effect": "none",
+      "enabled": true,
+      "animation": "fade_in",
+      "colorLine1": "#2b170e",
+      "colorLine2": "#3d2215",
+      "colorScheme": "classic"
+    },
+    "ctaButton": {
+      "link": "/dathang",
+      "text": "Xem Menu",
+      "enabled": true,
+      "shimmer": true,
+      "colorScheme": "espresso"
+    },
+    "drinkPill": {
+      "enabled": true,
+      "animation": "float_reverse",
+      "drinkName": "CAPPUCCINO LATTE ART",
+      "priceText": "45.000đ • Signature"
+    },
+    "freshBadge": {
+      "text": "Pha Tươi 24/7",
+      "enabled": true,
+      "animation": "float_slow"
+    },
+    "imageStyle": {
+      "blur": 0,
+      "scale": 100,
+      "shape": "cup_saucer",
+      "opacity": 100,
+      "contrast": 100,
+      "animation": "float_slow",
+      "showSteam": true,
+      "brightness": 100,
+      "saturation": 115,
+      "showSaucer": true,
+      "showGlowAura": true
+    },
+    "description": {
+      "size": "normal",
+      "text": "Robusta & Arabica rang mộc nguyên chất, hòa quyện lớp bọt sữa thanh trùng sánh mịn vẽ hình trái tim nghệ thuật.",
+      "color": "#5a4233",
+      "enabled": true
+    },
+    "originBadge": {
+      "text": "Cầu Đất Farm",
+      "enabled": true,
+      "showIcon": true
+    },
+    "ratingBadge": {
+      "rating": "4.9 ★",
+      "enabled": true,
+      "subtext": "(1.2k+ đánh giá)",
+      "animation": "float_reverse"
     }
   },
-  // Cấu hình Trang Tuyển Dụng & Đồng bộ Google Sheets / Drive
-  careersPage: {
-    heroBadge: 'CƠ HỘI NGHỀ NGHIỆP 24/24',
-    heroTitle: 'GIA NHẬP ĐỘI NGŨ',
-    heroTitleHighlight: 'COFFEE 24/24',
-    heroDescription: 'COFFEE 24/24 chào đón các nhân tài ở mọi vị trí từ Ban Điều Hành, Văn Phòng đến Khối Cửa Hàng Vận Hành 24/7. Môi trường trẻ trung, chế độ đãi ngộ cạnh tranh và lộ trình thăng tiến rõ ràng.',
-    showBadges: true,
-    badges: [
-      { text: 'Cà phê miễn phí mỗi ca', icon: 'coffee' },
-      { text: 'Phụ cấp ca đêm & thưởng KPI', icon: 'award' },
-      { text: 'BHXH đầy đủ & ESOP quản lý', icon: 'shield' }
-    ],
-    showStats: true,
-    stats: [
-      { value: '12+', label: 'VỊ TRÍ MỞ TUYỂN', highlight: false },
-      { value: '24/7', label: 'MÔI TRƯỜNG NĂNG ĐỘNG', highlight: false },
-      { value: '24 Giờ', label: 'PHẢN HỒI HỒ SƠ', highlight: true }
-    ],
-    showHotline: true,
-    hotlineLabel: 'Hotline Phòng Tuyển Dụng:',
-    hotlineText: '0906 916 816 (Ms. Thư – HR Manager)',
-    hotlinePhone: '0906916816',
-    googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1dt8IW_QR7ap30BaEwPkKNa38QNt0k_i4zpomMlGiKYE/edit?gid=0#gid=0',
-    googleSheetId: '1dt8IW_QR7ap30BaEwPkKNa38QNt0k_i4zpomMlGiKYE',
-    googleDriveFolderUrl: 'https://drive.google.com/drive/folders/1s2L6e8FhQ5rgeYgfIkoHZHTwV8sOOhz-',
-    googleDriveFolderId: '1s2L6e8FhQ5rgeYgfIkoHZHTwV8sOOhz-',
-    googleScriptUrl: '',
-    showFormInHero: true
-  },
-  // Khối 1: Món Mới Trình Làng (Trang Chủ)
-  newDishesSection: {
-    enabled: true,
-    badge: 'MENU MỚI TRÌNH LÀNG',
-    showBadge: true,
-    title: 'Món Mới Nổi Bật',
-    highlightTitle: 'Đánh Thức Vị Giác',
-    subtitle: 'Khám phá các thức uống sáng tạo và bánh nướng tươi ngon vừa ra mắt tại COFFEE 24/24.'
-  },
-  newDishesList: [
+  "homePosters": [
     {
-      id: 'dish-1',
-      tag: 'MÓN MỚI',
-      title: 'Trà Nho Mẫu Đơn',
-      price: '59.000đ',
-      image: '/images/dishes/dish_latte.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
+      "id": "poster-1",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/promos_1792406330432_gtr3gbp.webp",
+      "title": "Matcha MK4 Latte & Cold Brew Cam Vàng",
+      "discount": "GIẢM 20%"
     },
     {
-      id: 'dish-2',
-      tag: 'SIGNATURE',
-      title: 'Matcha MK4',
-      price: '62.000đ',
-      image: '/images/dishes/dish_coldbrew.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
+      "id": "poster-2",
+      "cta": "Đặt Combo 69K",
+      "tag": "COMBO HOT",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406173532_rzg1kt5.webp",
+      "title": "Combo Sáng & Đêm Khuya 69K",
+      "discount": "CHỈ 69.000đ"
     },
     {
-      id: 'dish-3',
-      tag: 'MÓN MỚI',
-      title: 'Trà Mận Tây Bắc',
-      price: '59.000đ',
-      image: '/images/dishes/dish_matcha.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
-    },
-    {
-      id: 'dish-4',
-      tag: 'ĐÁ XAY',
-      title: 'Caramel Freeze',
-      price: '62.000đ',
-      image: '/images/dishes/dish_croissant.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
-    },
-    {
-      id: 'dish-5',
-      tag: 'MÓN MỚI',
-      title: 'Cacao Mint',
-      price: '62.000đ',
-      image: '/images/dishes/dish_noodle.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
+      "id": "poster-3",
+      "cta": "Lấy Mã Giảm",
+      "tag": "GIỜ VÀNG",
+      "link": "/khuyenmai",
+      "image": "/images/optimized/offerings_1792491923412_qmbuc2p.webp",
+      "title": "Happy Hour 16:00 - 19:00 Mỗi Ngày",
+      "discount": "GIẢM 40%"
     }
   ],
-  // Khối 2: Chương Trình Ưu Đãi & Combo (Trang Chủ)
-  promotionsSection: {
-    enabled: true,
-    badge: 'ƯU ĐÃI ĐẶC QUYỀN',
-    showBadge: true,
-    title: 'Chương Trình Ưu Đãi',
-    highlightTitle: 'Dành Riêng Cho Bạn',
-    subtitle: 'Tổng hợp các voucher giảm giá, combo tiết kiệm và giờ vàng ưu đãi dành cho học sinh, sinh viên và cộng đồng chạy deadline.'
+  "orderOnline": {
+    "url": "https://order.ipos.vn/?pos_parent=BRAND-F9PK",
+    "enabled": true,
+    "openMode": "new_tab",
+    "buttonText": "Đặt Món Ngay (iPOS)",
+    "branch96D5Url": "https://order.ipos.vn/?pos_parent=BRAND-F9PK",
+    "branch413PhiUrl": "https://order.ipos.vn/?pos_parent=BRAND-F9PK",
+    "disableLocalMenus": true
   },
-  promotionsList: [
+  "sideBanners": {
+    "left": {
+      "desc": "Ủ lạnh 24 giờ thơm mát sảng khoái",
+      "link": "/dathang",
+      "badge": "NEW",
+      "image": "/images/optimized/promos_1792406318618_erer5hh.webp",
+      "title": "MÓN MỚI",
+      "showDesc": true,
+      "subtitle": "Cold Brew Cam Vàng",
+      "showBadge": true,
+      "showTitle": true,
+      "showSubtitle": true
+    },
+    "right": {
+      "desc": "Combo sáng năng lượng chỉ 69K",
+      "link": "/khuyenmai",
+      "badge": "69K",
+      "image": "/images/optimized/promos_1792406324015_rce3jj8.webp",
+      "title": "COMBO HOT",
+      "showDesc": true,
+      "subtitle": "Cà Phê & Croissant",
+      "showBadge": true,
+      "showTitle": true,
+      "showSubtitle": true
+    },
+    "enabled": false
+  },
+  "socialMedia": {
+    "platforms": [
+      {
+        "id": "facebook",
+        "url": "https://www.facebook.com/coffee2424",
+        "desc": "Cập nhật tin tức, sự kiện & hoạt động chi nhánh",
+        "name": "Facebook",
+        "badge": "Chính thức",
+        "color": "#1877F2",
+        "handle": "@coffee2424",
+        "visible": true,
+        "embedUrl": "https://www.facebook.com/coffee2424",
+        "isPlaceholder": false
+      },
+      {
+        "id": "tiktok",
+        "url": "https://www.tiktok.com/@hethongcoffee2424",
+        "desc": "Video pha chế, review không gian & khoảnh khắc 24/24",
+        "name": "TikTok",
+        "badge": "Kênh TikTok",
+        "color": "#000000",
+        "handle": "@hethongcoffee2424",
+        "visible": true,
+        "embedUrl": "https://www.tiktok.com/@hethongcoffee2424",
+        "isPlaceholder": false
+      },
+      {
+        "id": "instagram",
+        "url": "https://www.instagram.com/coffee2424",
+        "desc": "Hình ảnh không gian & feedback từ khách hàng",
+        "name": "Instagram",
+        "badge": "Sắp ra mắt",
+        "color": "#E1306C",
+        "handle": "@coffee2424",
+        "visible": true,
+        "embedUrl": "",
+        "isPlaceholder": true,
+        "placeholderText": "Chờ nhúng Instagram"
+      },
+      {
+        "id": "threads",
+        "url": "https://www.threads.net/@coffee2424",
+        "desc": "Chia sẻ tâm sự đêm muộn & giao lưu cộng đồng",
+        "name": "Threads",
+        "badge": "Sắp ra mắt",
+        "color": "#111111",
+        "handle": "@coffee2424",
+        "visible": true,
+        "embedUrl": "",
+        "isPlaceholder": true,
+        "placeholderText": "Chờ nhúng Threads"
+      },
+      {
+        "id": "youtube",
+        "url": "https://www.youtube.com/@coffee2424",
+        "desc": "Podcast, âm nhạc lofi & câu chuyện cà phê",
+        "name": "YouTube",
+        "badge": "Sắp ra mắt",
+        "color": "#FF0000",
+        "handle": "@coffee2424",
+        "visible": true,
+        "embedUrl": "",
+        "isPlaceholder": true,
+        "placeholderText": "Chờ nhúng YouTube"
+      },
+      {
+        "id": "zalo",
+        "url": "https://zalo.me/197464281190102692",
+        "desc": "Quan tâm Zalo OA để nhận voucher thành viên & giải đáp 24/7",
+        "name": "Zalo OA",
+        "badge": "Chính thức",
+        "color": "#0068FF",
+        "handle": "COFFEE 24/24",
+        "visible": true,
+        "embedUrl": "",
+        "isPlaceholder": false
+      }
+    ],
+    "sectionTitle": "FOLLOW OUR JOURNEY · #ENJOYYOURLIFE",
+    "sectionSubtitle": "Kết nối cùng cộng đồng COFFEE 24/24"
+  },
+  "heroHeadline": "COFFEE 24/24",
+  "homeSections": [
     {
-      id: 'promo-1792768722198',
-      tag: 'Hội Viên',
-      badge: 'HỘI VIÊN ⭐',
-      title: 'Tích điểm hội viên',
-      subtitle: 'Khung giờ vàng & ưu đãi • 24/24',
-      discount: 'GIẢM TỚI 15%',
-      discountValue: 'Giảm tới 15%',
-      code: '',
-      validUntil: '',
-      category: 'all',
-      showVoucherCode: false,
-      showCopyBtn: false,
-      showCtaBtn: false,
-      image: '/images/promos/promo_loyalty.webp',
-      description: 'UỐNG CÀ PHÊ MỖI NGÀY – TÍCH ĐIỂM NGAY, NHẬN ƯU ĐÃI ĐẾN 15%!\nDành riêng cho những tín đồ cà phê và khách hàng thân thiết của Coffee 2424, chương trình Tích Điểm Hội Viên đã chính thức khởi động trở lại! Mỗi ly nước bạn thưởng thức đều mang về những điểm số tích lũy để đổi lấy đặc quyền giảm giá cực sốc trên toàn hệ thống.\n\n🎁 BẢNG ĐẶC QUYỀN HỘI VIÊN COFFEE 24/24\nChỉ cần tích lũy đủ điểm, bạn sẽ nhận được mức giảm giá trực tiếp trên tổng hóa đơn cho những lần ghé thăm tiếp theo:\n\nMốc 300 Điểm: Giảm ngay 5% trên tổng hóa đơn.\n\nMốc 600 Điểm: Giảm ngay 10% trên tổng hóa đơn.\n\nMốc 900 Điểm: Giảm tối đa 15% trên tổng hóa đơn.\n\n📲 CÁCH THỨC TÍCH ĐIỂM CỰC KỲ ĐƠN GIẢN\nKhông cần cài đặt ứng dụng phức tạp, không lo quên mang thẻ cứng! Bạn chỉ cần đọc SĐT trước khi thanh toán.\n\n👉 Ghé ngay chi nhánh Coffee 2424 gần nhất để bắt đầu tích điểm hội viên ngay hôm nay!',
-      condition: 'Áp dụng tất cả chi nhánh',
-      cta: 'Xem Chi Tiết',
-      link: '/khuyenmai'
+      "id": "sec-hero",
+      "type": "hero",
+      "title": "Banner 16:9 Tràn Viền (Full-Bleed Studio)",
+      "enabled": true
     },
     {
-      id: 'promo-1',
-      tag: 'Giờ vàng đồng giá',
-      badge: 'HOT DEAL 🔥',
-      title: 'Cà phê sữa - Cà phê đá',
-      subtitle: 'Khung giờ vàng từ 16:00 - 19:00 hàng ngày',
-      discount: 'CHỈ 25.000đ',
-      discountValue: 'Đồng giá 25K',
-      code: '',
-      validUntil: '16:00 - 19:00 Mỗi Ngày',
-      category: 'drinks',
-      usedPercent: 86,
-      remainingCount: 28,
-      showVoucherCode: false,
-      showCopyBtn: false,
-      showCtaBtn: false,
-      image: '/images/promos/promo_member.webp',
-      description: 'Nạp năng lượng giờ vàng cùng ưu đãi đồng giá 25K cho Cà Phê Mộc, Cà phê sữa đá pha phin thơm nồng đặc trưng 24/24.',
-      condition: 'Áp dụng trên toàn hệ thống 2 chi nhánh 413PHI & 96D5 hoặc đặt món online.',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
+      "id": "sec-newDishes",
+      "type": "newDishes",
+      "title": "Món Mới Trình Làng (Poster 3:4)",
+      "enabled": true
     },
     {
-      id: 'promo-2',
-      tag: 'Combo cú đêm',
-      badge: 'CÚ ĐÊM TIẾT KIỆM 🌙',
-      title: 'Combo cà phê + Mỳ ly',
-      subtitle: 'Tiếp sức chạy deadline & học nhóm xuyên đêm',
-      discount: 'Giá hời',
-      discountValue: 'Tiết kiệm 35K',
-      code: 'COMBO69K',
-      validUntil: '22:00 - 06:00 Sáng Hôm Sau',
-      category: 'night',
-      usedPercent: 92,
-      remainingCount: 15,
-      showVoucherCode: false,
-      showCopyBtn: false,
-      showCtaBtn: false,
-      image: '/images/promos/promo_night_combo.webp',
-      description: 'Tiếp sức chạy deadline & học nhóm xuyên đêm với combo cà phê đậm đà + mỳ ly ấm bụng phục vụ 24/7.',
-      condition: 'Dành riêng cho khách ngồi học bài, làm việc xuyên đêm hoặc giao hàng đêm.',
-      cta: 'Xem Chi Tiết',
-      link: '/khuyenmai'
+      "id": "sec-promotions",
+      "type": "promotions",
+      "title": "Chương Trình Ưu Đãi (Poster 3:4)",
+      "enabled": true
     },
     {
-      id: 'promo-3',
-      tag: 'Combo sáng',
-      badge: 'BEST COMBO ĐÊM 🍳',
-      title: 'Combo cà phê + ăn sáng',
-      subtitle: 'Nóng hổi, no bụng, bừng tỉnh năng lượng 2h sáng',
-      discount: 'Giá hời',
-      discountValue: 'Tiết kiệm 40K',
-      code: 'CUUDOI79',
-      validUntil: 'Cả ngày & đêm 24/24',
-      category: 'combo',
-      usedPercent: 78,
-      remainingCount: 35,
-      showVoucherCode: false,
-      showCopyBtn: false,
-      showCtaBtn: false,
-      image: '/images/promos/promo_summer.webp',
-      description: 'Bữa ăn sáng nóng hổi kèm ly cà phê sữa phin thơm ngậy, sẵn sàng năng lượng cho ngày mới.',
-      condition: 'Phục vụ nóng hổi tại chỗ 24/24 tại 413 Phan Huy Ích và 96 D5.',
-      cta: 'Xem Chi Tiết',
-      link: '/khuyenmai'
+      "id": "sec-spaceAmenities",
+      "type": "spaceAmenities",
+      "title": "Không Gian & Tiện Nghi 24/7",
+      "enabled": true
+    },
+    {
+      "id": "sec-offerings",
+      "type": "offerings",
+      "title": "Coffee 24/24 Bán Gì? (Sân Khấu 7 Nhóm Món)",
+      "enabled": false
+    },
+    {
+      "id": "sec-reviews",
+      "type": "reviews",
+      "title": "Cảm Nhận & Đánh Giá Khách Hàng",
+      "enabled": true
+    },
+    {
+      "id": "sec-social",
+      "type": "social",
+      "title": "Kết Nối Mạng Xã Hội & Fanpage",
+      "enabled": true
     }
   ],
-  // Cấu hình Toàn Diện Trang Khuyến Mãi (/khuyenmai)
-  promotionsPageConfig: {
-    // 1. Khối Hero Banner Đầu Trang
-    hero: {
-      enabled: true,
-      featuredPromoId: '', // ID ưu đãi muốn hiển thị trên Hero Card (rỗng = tự lấy ưu đãi đầu tiên)
-      showVoucherCode: true, // Bật/tắt hiển thị dòng mã voucher trên thẻ poster Hero
-      showFloatingCard: true, // Bật/tắt toàn bộ khung thẻ thông tin nổi trên poster Hero
-      customCardTitle: '', // Tùy chỉnh tiêu đề thẻ nổi (để trống = lấy theo chương trình)
-      customCardTag: '', // Tùy chỉnh huy hiệu tag thẻ nổi (để trống = lấy theo chương trình)
-      customCardDiscount: '', // Tùy chỉnh mức giảm thẻ nổi (để trống = lấy theo chương trình)
-      customCardSubtitle: '', // Tùy chỉnh phụ đề thẻ nổi (để trống = lấy theo chương trình)
-      customCardCode: '', // Tùy chỉnh mã voucher trên thẻ nổi (để trống = lấy theo chương trình)
-      customCardValidUntil: '', // Tùy chỉnh thời gian hiệu lực thẻ nổi (để trống = lấy theo chương trình)
-      customImage: '',
-      badge: 'Đặc Quyền Tiếp Sức 24/24',
-      title: 'Kho Voucher & Ưu Đãi',
-      highlightTitle: 'Dành Riêng Cho Bạn',
-      description: 'Giảm tới 40% Giờ Vàng, combo Cú Đêm 69K, món nóng cứu đói và mã freeship xuyên đêm. Thưởng thức trọn vẹn menu cà phê rang mộc nguyên chất 24/7 không lo về giá!',
-      ctaText: 'ĐẶT MÓN & ÁP MÃ NGAY',
-      ctaLink: '/dathang',
-      secondaryText: 'Xem Danh Sách Voucher',
-      stats: [
-        { id: 'stat-1', number: '6+ Deals', label: 'Cập nhật mỗi ngày' },
-        { id: 'stat-2', number: 'Tới 40%', label: 'Chiết khấu trực tiếp' },
-        { id: 'stat-3', number: '24/24 H', label: 'Phục vụ xuyên đêm' },
-        { id: 'stat-4', number: '25 Phút', label: 'Giao hỏa tốc đêm' }
+  "newDishesList": [
+    {
+      "id": "dish-1",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406173532_rzg1kt5.webp",
+      "price": "",
+      "title": ""
+    },
+    {
+      "id": "dish-2",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406184326_kvva36f.webp",
+      "price": "",
+      "title": ""
+    },
+    {
+      "id": "dish-3",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406189009_5luykyx.webp",
+      "price": "",
+      "title": ""
+    },
+    {
+      "id": "dish-1792406193028",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406204620_9xajc2e.webp",
+      "price": "",
+      "title": ""
+    },
+    {
+      "id": "dish-1792406196378",
+      "cta": "Thử Món Mới",
+      "tag": "MÓN MỚI",
+      "link": "/dathang",
+      "image": "/images/optimized/dishes_1792406210235_0s0pfau.webp",
+      "price": "",
+      "title": ""
+    }
+  ],
+  "offeringsList": [
+    {
+      "id": "coffee",
+      "icon": "Coffee",
+      "badge": "100% Rang Mộc · Robusta & Arabica",
+      "image": "/images/optimized/offerings_1792491923412_qmbuc2p.webp",
+      "story": "Chúng tôi tuyển chọn 100% hạt Robusta Đắk Lắk đậm đà và Arabica Cầu Đất thơm nồng nàn, rang mộc nguyên chất không tẩm ướp. Từ phin truyền thống nhỏ từng giọt lắng đọng, espresso chiết xuất chuẩn áp suất, đến Cold Brew ủ lạnh suốt 24 giờ thơm hương hoa quả — tiếp lửa tỉnh táo bền bỉ suốt ngày dài và đêm thâu.",
+      "title": "Cà Phê Rang Mộc & Cold Brew 24H",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "TỪ CÀ PHÊ RANG MỘC NGUYÊN BẢN",
+      "subtitle": "Khởi đầu sự tỉnh táo & tập trung cao độ",
+      "tabLabel": "Cà Phê Rang Mộc",
+      "highlights": [
+        "Phin Nguyên Bản Đậm Đà",
+        "Espresso / Latte Pha Máy",
+        "Cold Brew Cam Vàng Ủ 24h",
+        "Bạc Xỉu 3 Tầng Kem Sữa"
       ]
     },
-    // 2. Khối Hướng Dẫn Cách Thức Sử Dụng Voucher (Ảnh Yêu Cầu Của Người Dùng)
-    guideSteps: {
-      enabled: true,
-      badge: 'CÁCH THỨC ÁP DỤNG',
-      title: '3 Bước Sử Dụng Voucher Cực Dễ Dàng',
-      description: 'Chỉ với vài thao tác đơn giản, bạn sẽ nhận ngay ưu đãi giảm giá tốt nhất khi đặt món trực tuyến hoặc thưởng thức tại quán.',
-      steps: [
+    {
+      "id": "matcha",
+      "icon": "Sparkles",
+      "badge": "Specialty Grade · Nhập Khẩu Nhật Bản",
+      "image": "/images/optimized/offerings_1792491923412_qmbuc2p.webp",
+      "story": "Dòng bột trà xanh Matcha cao cấp, đặc biệt là Specialty Matcha MK4 tuyển chọn chuẩn vùng Uji (Kyoto). Màu xanh ngọc bích tự nhiên, dồi dào chất chống oxy hóa và hoạt chất L-theanine giúp giải tỏa căng thẳng thần kinh, mang lại trạng thái tập trung sâu êm dịu, sảng khoái mà không cồn cào hay tim đập nhanh.",
+      "title": "Matcha Nghệ Nhân & Specialty MK4",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "MATCHA & MATCHA MK4 THƯỢNG HẠNG",
+      "subtitle": "Tâm trí tĩnh tại, sáng tạo thông suốt",
+      "tabLabel": "Matcha & MK4",
+      "highlights": [
+        "Matcha MK4 Latte Thượng Hạng",
+        "Macchiato Kem Muối Biển",
+        "Matcha Đá Xay Kem Tuyết",
+        "Matcha Sữa Dừa Thanh Mát"
+      ]
+    },
+    {
+      "id": "fruit-tea",
+      "icon": "Sun",
+      "badge": "100% Trái Cây Tươi Trong Ngày",
+      "image": "/images/optimized/promos_1792406330432_gtr3gbp.webp",
+      "story": "Nấu từ cốt trà Oolong và trà đen hảo hạng ủ lạnh, kết hợp cùng các loại trái cây nhiệt đới tươi rói cắt lát mới mỗi ngày: cam vàng, đào giòn, ổi hồng ruột đỏ, dâu tây và hạt chia hữu cơ. Vị chua ngọt thanh khiết, cung cấp vitamin tự nhiên giúp giải nhiệt tức thì sau nhiều giờ nhìn màn hình laptop.",
+      "title": "Trà Trái Cây & Trái Cây Tươi Tự Nhiên",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "TRÀ TRÁI CÂY & TRÀ TRÁI CÂY TƯƠI",
+      "subtitle": "Năng lượng thanh mát, bừng tỉnh giác quan",
+      "tabLabel": "Trà Trái Cây Tươi",
+      "highlights": [
+        "Trà Đào Cam Sả Hoàng Gia",
+        "Trà Ổi Hồng Hạt Chia",
+        "Trà Vải Hoa Hồng Tươi Mát",
+        "Trà Táo Quế Mật Ong Ấm"
+      ]
+    },
+    {
+      "id": "milk-tea",
+      "icon": "Heart",
+      "badge": "Ủ Cốt Trà Thơm Nức · Chuẩn Gu",
+      "image": "/images/optimized/spaces_1792821927554_6lshds3.webp",
+      "story": "Chắt lọc từ những búp trà đen và Oolong nướng than hoa thơm nức mũi, kết hợp tỷ lệ vàng cùng sữa tươi béo ngậy vừa vặn mà không ngấy. Topping trân châu hoàng kim dai giòn, thạch phô mai béo ngậy được chế biến thủ công trong ngày, tạo nên ly trà sữa đậm vị ngọt thanh, chuẩn gu các bạn trẻ.",
+      "title": "Trà Sữa Đậm Vị Cốt Trà Truyền Thống",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "TRÀ SỮA ĐẬM VỊ CỐT TRÀ",
+      "subtitle": "Ngọt ngào vỗ về những giờ học nhóm",
+      "tabLabel": "Trà Sữa Đậm Vị",
+      "highlights": [
+        "Trà Sữa Oolong Nướng 24/24",
+        "Trà Sữa Thái Xanh Phô Mai",
+        "Trà Sữa Lài Kem Trứng Cháy",
+        "Topping Trân Châu Hoàng Kim"
+      ]
+    },
+    {
+      "id": "cacao",
+      "icon": "Flame",
+      "badge": "Cacao Đắk Lắk Nguyên Chất",
+      "image": "/images/optimized/offerings_1792491923412_qmbuc2p.webp",
+      "story": "Bột cacao nguyên chất sánh đặc, giàu magiê và dưỡng chất giúp giải tỏa mệt mỏi thể chất và vỗ về tâm trạng. Dù là một tách cacao nóng hổi bồng bềnh kẹo marshmallow tan chảy lúc 2 giờ sáng hay ly cacao sữa dừa đá xay thơm ngậy, đều đem lại cảm giác bình yên và nguồn năng lượng dồi dào.",
+      "title": "Thức Uống Chế Biến Từ Cacao Thơm Béo",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "THỨC UỐNG CHẾ BIẾN TỪ CACAO",
+      "subtitle": "Vòng tay ấm áp giữa đêm muộn se lạnh",
+      "tabLabel": "Cacao Thơm Béo",
+      "highlights": [
+        "Cacao Nóng Marshmallow Đêm Muộn",
+        "Cacao Sữa Dừa Béo Ngậy",
+        "Cacao Kem Cheese Béo Mặn",
+        "Dark Chocolate Sánh Đậm"
+      ]
+    },
+    {
+      "id": "ice-blended",
+      "icon": "Wind",
+      "badge": "Đá Xay Tuyết Mịn · Bùng Nổ Vị Giác",
+      "image": "/images/optimized/spaces_1792821929701_tn5zznd.webp",
+      "story": "Dòng thức uống Ice-Blended xay tuyết nhuyễn mịn như nhung, kết hợp cà phê espresso đậm đặc, bánh Oreo giòn rụm hoặc caramel béo ngậy, phủ lớp kem tươi whipping cream bồng bềnh rưới sốt ngọt ngào. Món giải nhiệt sảng khoái lý tưởng giúp bạn nạp năng lượng nhanh và đánh bay cơn buồn ngủ.",
+      "title": "Các Món Đá Xay Tuyết Sảng Khoái",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "CÁC MÓN ĐÁ XAY SẢNG KHOÁI",
+      "subtitle": "Đánh thức tinh thần tức thì",
+      "tabLabel": "Món Đá Xay",
+      "highlights": [
+        "Mocha Frappe Kem Tươi",
+        "Caramel Cookies & Cream",
+        "Matcha Tuyết Đá Xay",
+        "Chocolate Mint Blizzard"
+      ]
+    },
+    {
+      "id": "food-service",
+      "icon": "UtensilsCrossed",
+      "badge": "Bếp Nóng 24/7 · Cứu Đói Xuyên Đêm",
+      "image": "/images/optimized/dishes_1792406210235_0s0pfau.webp",
+      "story": "Chúng tôi hiểu rằng những giờ chạy deadline hay học nhóm thâu đêm không chỉ cần cà phê, mà cần một chiếc bụng no ấm. Bếp nóng COFFEE 24/24 luôn đỏ lửa 24/7, sẵn sàng phục vụ các món ăn nóng hổi vừa thổi vừa ăn: từ tô mì xào bò rau cải đầy đặn kèm trứng ốp la lòng đào, mì gói xúc xích nước cay ấm lòng 2h sáng, đến bánh mì que Hải Phòng giòn rụm và croissant bơ Pháp nướng nóng giòn tại chỗ.",
+      "title": "Bếp Nóng Phục Vụ Các Loại Thức Ăn 24/24",
+      "ctaLink": "/dathang",
+      "ctaText": "Xem Chi Tiết Món & Đặt Ngay",
+      "category": "PHỤC VỤ CÁC LOẠI THỨC ĂN 24/7",
+      "subtitle": "Nạp đầy năng lượng ấm bụng để học tập & làm việc thâu đêm",
+      "tabLabel": "Thức Ăn Bếp Đêm",
+      "highlights": [
+        "Mì Xào Bò Trứng Ốp La Lòng Đào",
+        "Mì Gói Xúc Xích Siêu Cấp Cay Ấm",
+        "Bánh Mì Que Hải Phòng Nóng Giòn",
+        "Croissant Bơ Pháp Nướng Tại Chỗ"
+      ]
+    }
+  ],
+  "heroBanner16x9": {
+    "alt": "COFFEE 24/24 - Không Gian Cà Phê 24/7",
+    "link": "/dathang",
+    "type": "image",
+    "filter": {
+      "blur": 0,
+      "contrast": 100,
+      "vignette": true,
+      "brightness": 100,
+      "saturation": 100,
+      "overlayColor": "#000000",
+      "overlayDarkness": 64
+    },
+    "layers": [
+      {
+        "x": 52.4,
+        "y": 46.9,
+        "id": "text-1792403140582",
+        "link": "/dathang",
+        "text": "COFFEE 24/24",
+        "type": "text",
+        "color": "#ffffff",
+        "locked": false,
+        "zIndex": 1,
+        "bgBadge": "none",
+        "shadowX": 0,
+        "shadowY": 4,
+        "visible": true,
+        "fontSize": 70,
+        "rotation": 0,
+        "animation": "none",
+        "fontStyle": "normal",
+        "textAlign": "center",
+        "fontFamily": "Oswald",
+        "fontWeight": "800",
+        "lineHeight": 1.2,
+        "shadowBlur": 14,
+        "shadowType": "deep",
+        "shadowColor": "rgba(0,0,0,0.7)",
+        "letterSpacing": 2,
+        "textTransform": "uppercase",
+        "textDecoration": "none"
+      },
+      {
+        "x": 52,
+        "y": 36.5,
+        "id": "text-1792403150464",
+        "link": "/dathang",
+        "text": "Welcome To",
+        "type": "text",
+        "color": "#ffffff",
+        "locked": false,
+        "zIndex": 2,
+        "bgBadge": "none",
+        "shadowX": 0,
+        "shadowY": 4,
+        "visible": true,
+        "fontSize": 74,
+        "rotation": 0,
+        "animation": "float",
+        "fontStyle": "normal",
+        "textAlign": "center",
+        "fontFamily": "Great Vibes",
+        "fontWeight": "800",
+        "lineHeight": 1.2,
+        "shadowBlur": 14,
+        "shadowType": "deep",
+        "shadowColor": "rgba(0,0,0,0.7)",
+        "letterSpacing": 2,
+        "textTransform": "none",
+        "textDecoration": "none"
+      }
+    ],
+    "mediaUrl": "/images/optimized/hero_hero_banner_16x9.webp",
+    "fixedBackground": false,
+    "mobileAspectRatio": "full"
+  },
+  "hotlineGeneral": "0906 916 816",
+  "promotionsList": [
+    {
+      "id": "promo-1792768722198",
+      "cta": "",
+      "tag": "Hội Viên",
+      "code": "",
+      "link": "/khuyenmai",
+      "badge": "HỘI VIÊN ⭐",
+      "image": "/images/optimized/promos_1792768754241_q8nvw83.webp",
+      "title": "Tích điểm hội viên",
+      "category": "all",
+      "discount": "GIẢM TỚI 15%",
+      "subtitle": "Khung giờ vàng & ưu đãi • 24/24",
+      "condition": "Áp dụng tất cả chi nhánh",
+      "showCtaBtn": false,
+      "validUntil": "",
+      "description": " UỐNG CÀ PHÊ MỖI NGÀY – TÍCH ĐIỂM NGAY, NHẬN ƯU ĐÃI ĐẾN 15%!\nDành riêng cho những tín đồ cà phê và khách hàng thân thiết của Coffee 2424, chương trình Tích Điểm Hội Viên đã chính thức khởi động trở lại! Mỗi ly nước bạn thưởng thức đều mang về những điểm số tích lũy để đổi lấy đặc quyền giảm giá cực sốc trên toàn hệ thống.\n\n🎁 BẢNG ĐẶC QUYỀN HỘI VIÊN COFFEE 24/24\nChỉ cần tích lũy đủ điểm, bạn sẽ nhận được mức giảm giá trực tiếp trên tổng hóa đơn cho những lần ghé thăm tiếp theo:\n\nMốc 300 Điểm: Giảm ngay 5% trên tổng hóa đơn.\n\nMốc 600 Điểm: Giảm ngay 10% trên tổng hóa đơn.\n\nMốc 900 Điểm: Giảm tối đa 15% trên tổng hóa đơn.\n\n📲 CÁCH THỨC TÍCH ĐIỂM CỰC KỲ ĐƠN GIẢN\nKhông cần cài đặt ứng dụng phức tạp, không lo quên mang thẻ cứng! Bạn chỉ cần thực hiện 2 bước đơn giản sau:\n\nGọi món tại quầy thu ngân ở bất kỳ chi nhánh nào của Coffee 24/24.\n\nĐọc Số Điện Thoại cho nhân viên thu ngân trước khi thanh toán. Hệ thống sẽ tự động ghi nhận và cộng điểm vào tài khoản hội viên của bạn ngay lập tức!\n\n📌 MỘT SỐ LƯU Ý KHI SỬ DỤNG ƯU ĐÃI\nPhạm vi áp dụng:\n\nÁp dụng cho tất cả các món trong menu (Cà phê, trà, đá xay, bánh ngọt...).\n\nÁp dụng đồng bộ trên toàn bộ chi nhánh thuộc hệ thống Coffee 2424.\n\nĐiều kiện chương trình:\n\nKHÔNG áp dụng cho các món đang nằm trong danh mục giảm giá/flash sale.\n\nKHÔNG áp dụng chồng chéo (đồng thời) với các chương trình khuyến mãi hoặc voucher ưu đãi khác.\n\n👉 Ghé ngay chi nhánh Coffee 2424 gần nhất, thưởng thức hương vị cà phê đậm đà và bắt đầu tích điểm hội viên ngay hôm nay!",
+      "showCopyBtn": false,
+      "discountValue": "Giảm tới 15%",
+      "showVoucherCode": false
+    },
+    {
+      "id": "promo-1",
+      "cta": "",
+      "tag": "Giờ vàng đồng giá",
+      "code": "",
+      "link": "/dathang",
+      "badge": "HOT DEAL 🔥",
+      "image": "/images/optimized/promos_1792406318618_erer5hh.webp",
+      "title": "Cà phê sữa - Cà phê đá",
+      "category": "drinks",
+      "discount": "CHỈ 25.000đ",
+      "subtitle": "04:00 - 10:00 Thứ 2 tới Thứ 6",
+      "condition": "Áp dụng trên toàn hệ thống 2 chi nhánh 413PHI & 96D5 hoặc đặt món online.",
+      "showCtaBtn": false,
+      "validUntil": "04:00 - 10:00 Thứ 2 tới Thứ 6",
+      "description": "Nạp năng lượng chiều muộn cùng ưu đãi giảm giá 40% cho toàn bộ Cà Phê Mộc, Cold Brew Cam Vàng, Trà Đào Cam Sả và Trà Sữa Ô Long.",
+      "showCopyBtn": false,
+      "usedPercent": 86,
+      "discountValue": "Đồng giá 25K",
+      "remainingCount": 28,
+      "showVoucherCode": false
+    },
+    {
+      "id": "promo-2",
+      "cta": "Xem Chi Tiết",
+      "tag": "Combo cú đêm",
+      "code": "COMBO69K",
+      "link": "/khuyenmai",
+      "badge": "CÚ ĐÊM TIẾT KIỆM 🌙",
+      "image": "/images/optimized/promos_1792406324015_rce3jj8.webp",
+      "title": "Combo cà phê + Mỳ ly",
+      "category": "night",
+      "discount": "Giá hời ",
+      "subtitle": "Tiếp sức chạy deadline & học nhóm xuyên đêm",
+      "condition": "Dành riêng cho khách ngồi học bài, làm việc xuyên đêm hoặc giao hàng đêm.",
+      "showCtaBtn": false,
+      "validUntil": "22:00 - 06:00 Sáng Hôm Sau",
+      "description": "1 Ly Cà Phê Sữa Đá / Đen Phin truyền thống + 1 Bánh Croissant nướng bơ Pháp ngàn lớp nóng giòn rụm với mức giá trợ giá chỉ 69K (giá gốc 104K).",
+      "showCopyBtn": false,
+      "usedPercent": 92,
+      "discountValue": "Tiết kiệm 35K",
+      "remainingCount": 15,
+      "showVoucherCode": false
+    },
+    {
+      "id": "promo-3",
+      "cta": "Xem Chi Tiết",
+      "tag": "Combo sáng",
+      "code": "CUUDOI79",
+      "link": "/khuyenmai",
+      "badge": "BEST COMBO ĐÊM 🍳",
+      "image": "/images/optimized/promos_1792406330432_gtr3gbp.webp",
+      "title": "Combo cà phê + ăn sáng",
+      "category": "combo",
+      "discount": "Giá hời",
+      "subtitle": "Nóng hổi, no bụng, bừng tỉnh năng lượng 2h sáng",
+      "condition": "Phục vụ nóng hổi tại chỗ 24/24 tại 413 Phan Huy Ích và 96 D5.",
+      "showCtaBtn": false,
+      "validUntil": "Cả ngày & đêm 24/24",
+      "description": "Dĩa Mì xào thịt bò mềm ngọt, rau cải giòn mướt kèm trứng ốp la lòng đào vàng ươm bốc khói + 1 Ly Cà phê sữa phin đậm đà. Đủ năng lượng cày đồ án đến sáng.",
+      "showCopyBtn": false,
+      "usedPercent": 78,
+      "discountValue": "Tiết kiệm 40K",
+      "remainingCount": 35,
+      "showVoucherCode": false
+    }
+  ],
+  "reviewsSection": {
+    "badge": "CẢM NHẬN THỰC TẾ",
+    "title": "Khách Hàng Đánh Giá",
+    "enabled": true,
+    "subtitle": "Hơn 3000 đánh giá 5 sao từ cộng đồng học sinh, sinh viên các trường đại học lân cận, lập trình viên và giới freelancer chạy deadline thâu đêm.",
+    "showBadge": true,
+    "highlightTitle": "Như Thế Nào Về Chúng Tôi?",
+    "googleRatingText": "4.9 / 5.0 ⭐ trên Google Maps (3000+ đánh giá)",
+    "showGoogleRating": true
+  },
+  "spaceAmenities": {
+    "chips": [
+      {
+        "id": "chip-1",
+        "icon": "zap",
+        "color": "amber",
+        "title": "Ổ Điện Bố Trí Ở Tất  Cả Bàn Ghế"
+      },
+      {
+        "id": "chip-2",
+        "icon": "compass",
+        "color": "emerald",
+        "title": "Không Gian Rộng Rãi"
+      },
+      {
+        "id": "chip-3",
+        "icon": "sun",
+        "color": "orange",
+        "title": "Ánh Sáng Dịu Nhẹ"
+      },
+      {
+        "id": "chip-4",
+        "icon": "volume2",
+        "color": "indigo",
+        "title": "Âm Thanh Yên Tĩnh"
+      },
+      {
+        "id": "chip-5",
+        "icon": "wind",
+        "color": "teal",
+        "title": "Nhiệt Độ Mát Mẻ"
+      }
+    ],
+    "quote": "Với không gian rộng rãi, ánh sáng dịu nhẹ, âm thanh yên tĩnh, nhiệt độ phòng mát mẻ, và hệ thống ổ điện được trang bị ở tất cả các vị trí có bàn ghế, đảm bảo không gian làm việc và học tập thuận tiện cho khách hàng.",
+    "title": "Không Gian Lý Tưởng Cho",
+    "photos": [
+      {
+        "id": "photo-1",
+        "image": "/images/optimized/spaces_1792821927554_6lshds3.webp",
+        "title": "Bàn ghế đa dạng từ ngồi đơn tới nhóm"
+      },
+      {
+        "id": "photo-2",
+        "image": "/images/optimized/spaces_1792821928269_0j9hz73.webp",
+        "title": "Góc Chạy Deadline Yên Tĩnh"
+      },
+      {
+        "id": "photo-3",
+        "image": "/images/optimized/spaces_1792821928953_teoz7wd.webp",
+        "title": "Ánh Sáng Dịu Nhẹ"
+      },
+      {
+        "id": "photo-4",
+        "image": "/images/optimized/spaces_1792821929701_tn5zznd.webp",
+        "title": "Sofa Thư Giãn & Xả Stress"
+      }
+    ],
+    "enabled": true,
+    "highlightTitle": "Học Tập & Làm Việc"
+  },
+  "announcementBar": {
+    "text": "⚡ Thưởng thức bộ sưu tập cà phê mộc & specialty mới nhất tại Coffee 24/24!",
+    "enabled": false,
+    "linkPath": "/dathang"
+  },
+  "glassBackground": {
+    "blur": 6,
+    "image": "/images/optimized/hero_hero_banner_16x9.webp",
+    "preset": "caudat_farm",
+    "enabled": true,
+    "opacity": 0.97,
+    "contrast": 105,
+    "saturate": 110,
+    "animation": "none",
+    "glassBlur": 16,
+    "brightness": 95,
+    "overlayColor": "#ede6dc",
+    "glassBgOpacity": 0.24,
+    "overlayOpacity": 0.3,
+    "showAmbientOrbs": true,
+    "glassBorderOpacity": 0.65
+  },
+  "heroSubheadline": "Hương vị cà phê nguyên bản, đậm đà và tinh tế.",
+  "whatsNewSection": {
+    "badge": "Món Mới & Ưu Đãi",
+    "title": "Món Mới Trình Làng &",
+    "enabled": true,
+    "subtitle": "Cập nhật món mới và ưu đãi nổi bật dành cho học tập & làm việc.",
+    "highlightTitle": "Ưu Đãi Đặc Quyền"
+  },
+  "bonusPromoBanner": {
+    "desc": "Khám phá thêm mã Mua 3 Tặng 1 cho nhóm học, voucher 40K bạn mới và miễn phí ship đêm khuya tại Trang Khuyến Mãi.",
+    "title": "Bạn Cần Không Gian Xuyên Đêm & Ưu Đãi Nhóm?",
+    "enabled": true,
+    "showDesc": true,
+    "badgeText": "Cộng Đồng Cày Deadline & Học Nhóm 24/24",
+    "showBadge": true,
+    "showTitle": true,
+    "buttonLink": "/khuyenmai",
+    "buttonText": "Xem Trọn Bộ Ưu Đãi",
+    "showButton": true
+  },
+  "newDishesSection": {
+    "badge": "MENU MỚI TRÌNH LÀNG",
+    "title": "Món Mới Nổi Bật",
+    "enabled": true,
+    "subtitle": "Khám phá các thức uống sáng tạo và bánh nướng tươi ngon vừa ra mắt tại COFFEE 24/24.",
+    "showBadge": true,
+    "highlightTitle": "Đánh Thức Vị Giác"
+  },
+  "offeringsSection": {
+    "quote": "Chúng tôi có bán nhiều loại thức uống từ cà phê, matcha, matcha mk4, trà trái cây, trà trái cây tươi, trà sữa, thức uống chế biến từ cacao, các món đá xay, và phục vụ các loại thức ăn.",
+    "title": "COFFEE 24/24 BÁN GÌ?",
+    "enabled": true
+  },
+  "promotionsSection": {
+    "badge": "ƯU ĐÃI ĐẶC QUYỀN",
+    "title": "Chương Trình Ưu Đãi",
+    "enabled": true,
+    "subtitle": "Tổng hợp các chương trình giảm giá, combo tiết kiệm và giờ vàng ưu đãi dành cho học sinh, sinh viên và cộng đồng chạy deadline.",
+    "showBadge": true,
+    "highlightTitle": "Dành Riêng Cho Bạn"
+  },
+  "checkinHashtagBanner": {
+    "desc": "Gắn thẻ @coffee2424 trên Instagram hoặc TikTok để nhận ngay voucher giảm 20% cho lần ghé quán tiếp theo.",
+    "title": "Ghé quán & Check-in cùng hashtag",
+    "enabled": true,
+    "hashtag1": "#Coffee2424",
+    "hashtag2": "#ThucCungDamMe",
+    "showDesc": true,
+    "showTitle": true,
+    "highlightTag": "#Coffee2424",
+    "showHashtags": true
+  },
+  "promotionsPageConfig": {
+    "hero": {
+      "badge": "Đặc Quyền Của Bạn Khi  Đến 24/24",
+      "stats": [
         {
-          id: 'step-1',
-          step: '01',
-          title: 'Lưu Mã Ưu Đãi',
-          desc: 'Chọn voucher phù hợp với nhu cầu và nhấn nút "Chép mã" hoặc "Dùng ngay" để hệ thống tự động lưu mã vào bộ nhớ.',
-          color: '#2b170e'
+          "id": "stat-1",
+          "label": "Đang triển khai",
+          "number": "6+ Deals"
         },
         {
-          id: 'step-2',
-          step: '02',
-          title: 'Chọn Thức Uống & Món Ăn',
-          desc: 'Khám phá thực đơn Cà Phê Rang Mộc, Cold Brew Cam Vàng, Bánh Nướng Giòn hoặc Mì Xào Bếp Đêm rồi thêm vào giỏ hàng.',
-          color: '#8c5932'
+          "id": "stat-2",
+          "label": "Chiết khấu trực tiếp",
+          "number": "Tới 33%"
         },
         {
-          id: 'step-3',
-          step: '03',
-          title: 'Áp Mã & Thưởng Thức',
-          desc: 'Tại bước xác nhận đơn, dán mã đã sao chép để được giảm giá trực tiếp vào hóa đơn và nhận đồ uống trong 15-25 phút!',
-          color: '#047857'
+          "id": "stat-3",
+          "label": "Mở cửa ngày lẫn đêm",
+          "number": "24h"
+        },
+        {
+          "id": "stat-4",
+          "label": "",
+          "number": ""
         }
-      ]
+      ],
+      "title": "ƯU ĐÃI ĐỘC QUYỀN",
+      "ctaLink": "/dathang",
+      "ctaText": "ĐẶT MÓN ",
+      "enabled": true,
+      "customImage": "",
+      "description": "Tích điểm giảm giá tới 15%. Giờ Vàng giảm giá tới 33%, combo Cú Đêm 42K. Thưởng thức trọn vẹn menu cà phê rang mộc nguyên chất 24/7 không lo về giá!",
+      "customCardTag": "",
+      "secondaryText": "Xem Danh Sách Voucher",
+      "customCardCode": "",
+      "highlightTitle": "",
+      "customCardTitle": "",
+      "featuredPromoId": "",
+      "showVoucherCode": true,
+      "showFloatingCard": true,
+      "customCardDiscount": "",
+      "customCardSubtitle": "",
+      "customCardValidUntil": ""
     },
-    // 3. Khối Cam Kết Dịch Vụ 24/24
-    commitments: {
-      enabled: true,
-      badge: 'Chuẩn Mực Phục Vụ 24/7',
-      title: 'Không Chỉ Là Cà Phê,',
-      highlightTitle: 'Đó Là Trạm Năng Lượng 24/24',
-      description: 'Cho dù bạn cần một không gian yên tĩnh cày deadline lúc 2 giờ sáng, tụ họp học nhóm hay một ly cà phê mộc đậm đà khởi đầu ngày mới — COFFEE 24/24 luôn sẵn sàng chào đón bạn.',
-      primaryBtnText: 'Đặt Món Ngay Bây Giờ',
-      primaryBtnLink: '/dathang',
-      secondaryBtnText: 'Xem Không Gian Quán',
-      secondaryBtnLink: '/gioithieu',
-      items: [
-        { id: 'com-1', title: 'Rang Mộc Nguyên Chất', desc: '100% hạt Robusta & Arabica chọn lọc từ nông trại Đắk Lắk & Cầu Đất, rang mộc chuẩn vị không phụ gia.' },
-        { id: 'com-2', title: 'Bếp Nóng 24/24', desc: 'Mì xào bò bốc khói, trứng ốp la, bánh nướng giòn rụm phục vụ cả ngày lẫn đêm không tính phụ thu giờ khuya.' },
-        { id: 'com-3', title: 'Wifi 500Mbps & Ổ Sạc', desc: 'Đường truyền internet cáp quang tốc độ cao, ổ cắm điện cắm sạc laptop và điện thoại tại từng vị trí ngồi.' },
-        { id: 'com-4', title: 'Giao Hỏa Tốc 25 Phút', desc: 'Đội ngũ giao nhận hỏa tốc chuyên nghiệp khắp khu vực Phú Nhuận, Gò Vấp và Bình Thạnh trong đêm.' }
-      ]
+    "hotline": {
+      "desc": "Liên hệ hotline chăm sóc khách hàng 24/7: 0906 916 816 hoặc ghé trực tiếp chi nhánh gần nhất.",
+      "phone": "0906 916 816",
+      "title": "Bạn Có Câu Hỏi Về Mã Ưu Đãi Hoặc Cần Đặt Bàn Nhóm?",
+      "ctaLink": "/cuahang",
+      "ctaText": "TỚI QUÁN TRẢI NGHIỆM NGAY",
+      "enabled": true,
+      "phoneLink": "tel:0906916816"
     },
-    // 4. Khối Hotline Hỗ Trợ Đặt Bàn Nhóm Chân Trang
-    hotline: {
-      enabled: true,
-      title: 'Bạn Có Câu Hỏi Về Mã Ưu Đãi Hoặc Cần Đặt Bàn Nhóm?',
-      desc: 'Liên hệ hotline chăm sóc khách hàng 24/7: 0906 916 816 hoặc ghé trực tiếp chi nhánh gần nhất.',
-      phone: '0906 916 816',
-      phoneLink: 'tel:0906916816',
-      ctaText: 'TỚI QUÁN TRẢI NGHIỆM NGAY >',
-      ctaLink: '/cuahang'
+    "guideSteps": {
+      "badge": "CÁCH THỨC ÁP DỤNG",
+      "steps": [
+        {
+          "id": "step-1",
+          "desc": "Chọn voucher phù hợp với nhu cầu và nhấn nút \"Chép mã\" hoặc \"Dùng ngay\" để hệ thống tự động lưu mã vào bộ nhớ.",
+          "step": "01",
+          "color": "#2b170e",
+          "title": "Lưu Mã Ưu Đãi"
+        },
+        {
+          "id": "step-2",
+          "desc": "Khám phá thực đơn Cà Phê Rang Mộc, Cold Brew Cam Vàng, Bánh Nướng Giòn hoặc Mì Xào Bếp Đêm rồi thêm vào giỏ hàng.",
+          "step": "02",
+          "color": "#8c5932",
+          "title": "Chọn Thức Uống & Món Ăn"
+        },
+        {
+          "id": "step-3",
+          "desc": "Tại bước xác nhận đơn, dán mã đã sao chép để được giảm giá trực tiếp vào hóa đơn và nhận đồ uống trong 15-25 phút!",
+          "step": "03",
+          "color": "#047857",
+          "title": "Áp Mã & Thưởng Thức"
+        }
+      ],
+      "title": "3 Bước Sử Dụng Voucher Cực Dễ Dàng",
+      "enabled": false,
+      "description": "Chỉ với vài thao tác đơn giản, bạn sẽ nhận ngay ưu đãi giảm giá tốt nhất khi đặt món trực tuyến hoặc thưởng thức tại quán."
+    },
+    "commitments": {
+      "badge": "Chuẩn Mực Phục Vụ 24/7",
+      "items": [
+        {
+          "id": "com-1",
+          "desc": "100% hạt Robusta & Arabica chọn lọc từ nông trại Đắk Lắk & Cầu Đất, rang mộc chuẩn vị không phụ gia.",
+          "title": "Rang Mộc Nguyên Chất"
+        },
+        {
+          "id": "com-2",
+          "desc": "Mì xào bò bốc khói, trứng ốp la, bánh nướng giòn rụm phục vụ cả ngày lẫn đêm không tính phụ thu giờ khuya.",
+          "title": "Bếp Nóng 24/24"
+        },
+        {
+          "id": "com-3",
+          "desc": "Đường truyền internet cáp quang tốc độ cao, ổ cắm điện cắm sạc laptop và điện thoại tại từng vị trí ngồi.",
+          "title": "Wifi 500Mbps & Ổ Sạc"
+        },
+        {
+          "id": "com-4",
+          "desc": "Đội ngũ giao nhận hỏa tốc chuyên nghiệp khắp khu vực Phú Nhuận, Gò Vấp và Bình Thạnh trong đêm.",
+          "title": "Giao Hỏa Tốc 25 Phút"
+        }
+      ],
+      "title": "Không Chỉ Là Cà Phê,",
+      "enabled": true,
+      "description": "Cho dù bạn cần một không gian yên tĩnh cày deadline lúc 2 giờ sáng, tụ họp học nhóm hay một ly cà phê mộc đậm đà khởi đầu ngày mới — COFFEE 24/24 luôn sẵn sàng chào đón bạn.",
+      "highlightTitle": "Đó Là Trạm Năng Lượng 24/24",
+      "primaryBtnLink": "/dathang",
+      "primaryBtnText": "Đặt Món Ngay Bây Giờ",
+      "secondaryBtnLink": "/gioithieu",
+      "secondaryBtnText": "Xem Không Gian Quán"
     }
-  },
-  // Khối Món Mới Trình Làng & Ưu Đãi Đặc Quyền (Tương thích ngược)
-  whatsNewSection: {
-    enabled: true,
-    badge: 'Món Mới & Ưu Đãi',
-    title: 'Món Mới Trình Làng &',
-    highlightTitle: 'Ưu Đãi Đặc Quyền',
-    subtitle: 'Cập nhật món mới và ưu đãi nổi bật dành cho học tập & làm việc.'
-  },
-  // Khối Không Gian Lý Tưởng Cho Học Tập & Làm Việc (Trang Chủ)
-  spaceAmenities: {
-    enabled: true,
-    title: 'Không Gian Lý Tưởng Cho',
-    highlightTitle: 'Học Tập & Làm Việc',
-    quote: 'Với không gian rộng rãi, ánh sáng dịu nhẹ, âm thanh yên tĩnh, nhiệt độ phòng mát mẻ, và hệ thống ổ điện được trang bị ở tất cả các vị trí có bàn ghế, đảm bảo không gian làm việc và học tập thuận tiện cho khách hàng.',
-    chips: [
-      { id: 'chip-1', title: 'Ổ Điện 100% Bàn Ghế', icon: 'zap', color: 'amber' },
-      { id: 'chip-2', title: 'Không Gian Rộng Rãi', icon: 'compass', color: 'emerald' },
-      { id: 'chip-3', title: 'Ánh Sáng Dịu Nhẹ', icon: 'sun', color: 'orange' },
-      { id: 'chip-4', title: 'Âm Thanh Yên Tĩnh', icon: 'volume2', color: 'indigo' },
-      { id: 'chip-5', title: 'Nhiệt Độ Mát Mẻ', icon: 'wind', color: 'teal' }
-    ],
-    photos: [
-      { id: 'photo-1', title: 'Bàn Dài Học Nhóm 8-12 Bạn', image: '/images/branch_413phi.webp' },
-      { id: 'photo-2', title: 'Góc Chạy Deadline Yên Tĩnh', image: '/images/blog_workspace.jpg' },
-      { id: 'photo-3', title: 'Ánh Sáng Chuẩn Công Thái Học', image: '/images/blog_student_study.jpg' },
-      { id: 'photo-4', title: 'Sofa Thư Giãn & Xả Stress', image: '/images/blog_gaming_chill.jpg' }
-    ]
-  },
-  // Khối: COFFEE 24/24 BÁN GÌ? (Trình diễn các nhóm thức uống & món ăn)
-  offeringsSection: {
-    enabled: true,
-    title: 'COFFEE 24/24 BÁN GÌ?',
-    quote: 'Chúng tôi có bán nhiều loại thức uống từ cà phê, matcha, matcha mk4, trà trái cây, trà trái cây tươi, trà sữa, thức uống chế biến từ cacao, các món đá xay, và phục vụ các loại thức ăn.',
-  },
-  offeringsList: [
-    {
-      id: 'coffee',
-      tabLabel: 'Cà Phê Rang Mộc',
-      category: 'TỪ CÀ PHÊ RANG MỘC NGUYÊN BẢN',
-      icon: 'Coffee',
-      badge: '100% Rang Mộc · Robusta & Arabica',
-      title: 'Cà Phê Rang Mộc & Cold Brew 24H',
-      subtitle: 'Khởi đầu sự tỉnh táo & tập trung cao độ',
-      story: 'Chúng tôi tuyển chọn 100% hạt Robusta Đắk Lắk đậm đà và Arabica Cầu Đất thơm nồng nàn, rang mộc nguyên chất không tẩm ướp. Từ phin truyền thống nhỏ từng giọt lắng đọng, espresso chiết xuất chuẩn áp suất, đến Cold Brew ủ lạnh suốt 24 giờ thơm hương hoa quả — tiếp lửa tỉnh táo bền bỉ suốt ngày dài và đêm thâu.',
-      highlights: ['Phin Nguyên Bản Đậm Đà', 'Espresso / Latte Pha Máy', 'Cold Brew Cam Vàng Ủ 24h', 'Bạc Xỉu 3 Tầng Kem Sữa'],
-      image: '/images/journey_espresso.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'matcha',
-      tabLabel: 'Matcha & MK4',
-      category: 'MATCHA & MATCHA MK4 THƯỢNG HẠNG',
-      icon: 'Sparkles',
-      badge: 'Specialty Grade · Nhập Khẩu Nhật Bản',
-      title: 'Matcha Nghệ Nhân & Specialty MK4',
-      subtitle: 'Tâm trí tĩnh tại, sáng tạo thông suốt',
-      story: 'Dòng bột trà xanh Matcha cao cấp, đặc biệt là Specialty Matcha MK4 tuyển chọn chuẩn vùng Uji (Kyoto). Màu xanh ngọc bích tự nhiên, dồi dào chất chống oxy hóa và hoạt chất L-theanine giúp giải tỏa căng thẳng thần kinh, mang lại trạng thái tập trung sâu êm dịu, sảng khoái mà không cồn cào hay tim đập nhanh.',
-      highlights: ['Matcha MK4 Latte Thượng Hạng', 'Macchiato Kem Muối Biển', 'Matcha Đá Xay Kem Tuyết', 'Matcha Sữa Dừa Thanh Mát'],
-      image: '/images/blog_brewing.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'fruit-tea',
-      tabLabel: 'Trà Trái Cây Tươi',
-      category: 'TRÀ TRÁI CÂY & TRÀ TRÁI CÂY TƯƠI',
-      icon: 'Sun',
-      badge: '100% Trái Cây Tươi Trong Ngày',
-      title: 'Trà Trái Cây & Trái Cây Tươi Tự Nhiên',
-      subtitle: 'Năng lượng thanh mát, bừng tỉnh giác quan',
-      story: 'Nấu từ cốt trà Oolong và trà đen hảo hạng ủ lạnh, kết hợp cùng các loại trái cây nhiệt đới tươi rói cắt lát mới mỗi ngày: cam vàng, đào giòn, ổi hồng ruột đỏ, dâu tây và hạt chia hữu cơ. Vị chua ngọt thanh khiết, cung cấp vitamin tự nhiên giúp giải nhiệt tức thì sau nhiều giờ nhìn màn hình laptop.',
-      highlights: ['Trà Đào Cam Sả Hoàng Gia', 'Trà Ổi Hồng Hạt Chia', 'Trà Vải Hoa Hồng Tươi Mát', 'Trà Táo Quế Mật Ong Ấm'],
-      image: '/images/promo_banner.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'milk-tea',
-      tabLabel: 'Trà Sữa Đậm Vị',
-      category: 'TRÀ SỮA ĐẬM VỊ CỐT TRÀ',
-      icon: 'Heart',
-      badge: 'Ủ Cốt Trà Thơm Nức · Chuẩn Gu',
-      title: 'Trà Sữa Đậm Vị Cốt Trà Truyền Thống',
-      subtitle: 'Ngọt ngào vỗ về những giờ học nhóm',
-      story: 'Chắt lọc từ những búp trà đen và Oolong nướng than hoa thơm nức mũi, kết hợp tỷ lệ vàng cùng sữa tươi béo ngậy vừa vặn mà không ngấy. Topping trân châu hoàng kim dai giòn, thạch phô mai béo ngậy được chế biến thủ công trong ngày, tạo nên ly trà sữa đậm vị ngọt thanh, chuẩn gu các bạn trẻ.',
-      highlights: ['Trà Sữa Oolong Nướng 24/24', 'Trà Sữa Thái Xanh Phô Mai', 'Trà Sữa Lài Kem Trứng Cháy', 'Topping Trân Châu Hoàng Kim'],
-      image: '/images/blog_student_study.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'cacao',
-      tabLabel: 'Cacao Thơm Béo',
-      category: 'THỨC UỐNG CHẾ BIẾN TỪ CACAO',
-      icon: 'Flame',
-      badge: 'Cacao Đắk Lắk Nguyên Chất',
-      title: 'Thức Uống Chế Biến Từ Cacao Thơm Béo',
-      subtitle: 'Vòng tay ấm áp giữa đêm muộn se lạnh',
-      story: 'Bột cacao nguyên chất sánh đặc, giàu magiê và dưỡng chất giúp giải tỏa mệt mỏi thể chất và vỗ về tâm trạng. Dù là một tách cacao nóng hổi bồng bềnh kẹo marshmallow tan chảy lúc 2 giờ sáng hay ly cacao sữa dừa đá xay thơm ngậy, đều đem lại cảm giác bình yên và nguồn năng lượng dồi dào.',
-      highlights: ['Cacao Nóng Marshmallow Đêm Muộn', 'Cacao Sữa Dừa Béo Ngậy', 'Cacao Kem Cheese Béo Mặn', 'Dark Chocolate Sánh Đậm'],
-      image: '/images/journey_roast.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'ice-blended',
-      tabLabel: 'Món Đá Xay',
-      category: 'CÁC MÓN ĐÁ XAY SẢNG KHOÁI',
-      icon: 'Wind',
-      badge: 'Đá Xay Tuyết Mịn · Bùng Nổ Vị Giác',
-      title: 'Các Món Đá Xay Tuyết Sảng Khoái',
-      subtitle: 'Đánh thức tinh thần tức thì',
-      story: 'Dòng thức uống Ice-Blended xay tuyết nhuyễn mịn như nhung, kết hợp cà phê espresso đậm đặc, bánh Oreo giòn rụm hoặc caramel béo ngậy, phủ lớp kem tươi whipping cream bồng bềnh rưới sốt ngọt ngào. Món giải nhiệt sảng khoái lý tưởng giúp bạn nạp năng lượng nhanh và đánh bay cơn buồn ngủ.',
-      highlights: ['Mocha Frappe Kem Tươi', 'Caramel Cookies & Cream', 'Matcha Tuyết Đá Xay', 'Chocolate Mint Blizzard'],
-      image: '/images/blog_gaming_chill.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    },
-    {
-      id: 'food-service',
-      tabLabel: 'Thức Ăn Bếp Đêm',
-      category: 'PHỤC VỤ CÁC LOẠI THỨC ĂN 24/7',
-      icon: 'UtensilsCrossed',
-      badge: 'Bếp Nóng 24/7 · Cứu Đói Xuyên Đêm',
-      title: 'Bếp Nóng Phục Vụ Các Loại Thức Ăn 24/24',
-      subtitle: 'Nạp đầy năng lượng ấm bụng để học tập & làm việc thâu đêm',
-      story: 'Chúng tôi hiểu rằng những giờ chạy deadline hay học nhóm thâu đêm không chỉ cần cà phê, mà cần một chiếc bụng no ấm. Bếp nóng COFFEE 24/24 luôn đỏ lửa 24/7, sẵn sàng phục vụ các món ăn nóng hổi vừa thổi vừa ăn: từ tô mì xào bò rau cải đầy đặn kèm trứng ốp la lòng đào, mì gói xúc xích nước cay ấm lòng 2h sáng, đến bánh mì que Hải Phòng giòn rụm và croissant bơ Pháp nướng nóng giòn tại chỗ.',
-      highlights: ['Mì Xào Bò Trứng Ốp La Lòng Đào', 'Mì Gói Xúc Xích Siêu Cấp Cay Ấm', 'Bánh Mì Que Hải Phòng Nóng Giòn', 'Croissant Bơ Pháp Nướng Tại Chỗ'],
-      image: '/images/blog_late_night_food.jpg',
-      ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
-      ctaLink: '/dathang'
-    }
-  ],
-  // Bố Cục & Danh Sách Các Thành Phần Trên Trang Chủ (Dynamic Section Page Builder)
-  homeSections: [
-    { id: 'sec-hero', type: 'hero', title: 'Banner 16:9 Tràn Viền (Full-Bleed Studio)', enabled: true },
-    { id: 'sec-newDishes', type: 'newDishes', title: 'Món Mới Trình Làng (Poster 3:4)', enabled: true },
-    { id: 'sec-promotions', type: 'promotions', title: 'Chương Trình Ưu Đãi (Poster 3:4)', enabled: true },
-    { id: 'sec-spaceAmenities', type: 'spaceAmenities', title: 'Không Gian & Tiện Nghi 24/7', enabled: true },
-    { id: 'sec-offerings', type: 'offerings', title: 'Coffee 24/24 Bán Gì? (Sân Khấu 7 Nhóm Món)', enabled: false },
-    { id: 'sec-reviews', type: 'reviews', title: 'Cảm Nhận & Đánh Giá Khách Hàng', enabled: true },
-    { id: 'sec-social', type: 'social', title: 'Kết Nối Mạng Xã Hội & Fanpage', enabled: true },
-  ],
-  // Khối Tiêu Đề & Giới Thiệu Đánh Giá Khách Hàng (Trang Chủ)
-  reviewsSection: {
-    enabled: true,
-    badge: 'CẢM NHẬN THỰC TẾ',
-    showBadge: true,
-    title: 'Khách Hàng Đánh Giá',
-    highlightTitle: 'Như Thế Nào Về Chúng Tôi?',
-    subtitle: 'Hơn 1.200 đánh giá 5 sao từ cộng đồng học sinh, sinh viên các trường đại học lân cận, lập trình viên và giới freelancer chạy deadline thâu đêm.',
-    googleRatingText: '4.9 / 5.0 ⭐ trên Google Maps (1.200+ đánh giá)',
-    showGoogleRating: true,
-    reviewLink: 'https://zalo.me/0906916816',
-    reviewPhone: '0906 916 816'
-  },
-  // Danh Sách Poster Dọc 3x4 Trang Chủ (Món mới & Chương trình nổi bật)
-  homePosters: [
-    {
-      id: 'poster-1',
-      tag: 'MÓN MỚI',
-      title: 'Trà Nho Mẫu Đơn',
-      discount: '59.000đ',
-      image: '/images/dishes/dish_latte.webp',
-      cta: 'Đặt Món Ngay',
-      link: '/dathang'
-    },
-    {
-      id: 'poster-2',
-      tag: 'COMBO ĐÊM',
-      title: 'Combo Cú Đêm 22h - 6h',
-      discount: 'CHỈ TỪ 42K',
-      image: '/images/promos/promo_member.webp',
-      cta: 'Đặt Combo',
-      link: '/khuyenmai'
-    },
-    {
-      id: 'poster-3',
-      tag: 'GIỜ VÀNG',
-      title: 'Golden Hour Cà Phê Đồng Giá 25K',
-      discount: '25.000đ',
-      image: '/images/promos/promo_summer.webp',
-      cta: 'Nhận Ưu Đãi',
-      link: '/khuyenmai'
-    }
-  ],
-  // Bonus Promotional Banner in Home Page (Khối Ưu Đãi Đêm & Học Nhóm)
-  bonusPromoBanner: {
-    enabled: true,
-    showBadge: true,
-    badgeText: 'Cộng Đồng Cày Deadline & Học Nhóm 24/24',
-    showTitle: true,
-    title: 'Bạn Cần Không Gian Xuyên Đêm & Ưu Đãi Nhóm?',
-    showDesc: true,
-    desc: 'Khám phá thêm mã Mua 3 Tặng 1 cho nhóm học, voucher 40K bạn mới và miễn phí ship đêm khuya tại Trang Khuyến Mãi.',
-    showButton: true,
-    buttonText: 'Xem Trọn Bộ Ưu Đãi',
-    buttonLink: '/khuyenmai'
-  },
-  // Check-in Hashtag & Social Rewards Banner (Khối Ghé Quán & Check-in)
-  checkinHashtagBanner: {
-    enabled: true,
-    showTitle: true,
-    title: 'Ghé quán & Check-in cùng hashtag',
-    highlightTag: '#Coffee2424',
-    showDesc: true,
-    desc: 'Gắn thẻ @coffee2424 trên Instagram hoặc TikTok để nhận ngay voucher giảm 20% cho lần ghé quán tiếp theo.',
-    showHashtags: true,
-    hashtag1: '#Coffee2424',
-    hashtag2: '#ThucCungDamMe'
-  },
-  // Quản lý Kết Nối Mạng Xã Hội (Facebook, TikTok, Instagram, Threads, YouTube)
-  socialMedia: {
-    sectionTitle: 'FOLLOW OUR JOURNEY · #ENJOYYOURLIFE',
-    sectionSubtitle: 'Kết nối cùng cộng đồng COFFEE 24/24',
-    platforms: [
-      {
-        id: 'facebook',
-        name: 'Facebook',
-        handle: '@coffee2424',
-        url: 'https://www.facebook.com/coffee2424',
-        embedUrl: 'https://www.facebook.com/coffee2424',
-        visible: true,
-        isPlaceholder: false,
-        badge: 'Chính thức',
-        color: '#1877F2',
-        desc: 'Cập nhật tin tức, sự kiện & hoạt động chi nhánh'
-      },
-      {
-        id: 'tiktok',
-        name: 'TikTok',
-        handle: '@hethongcoffee2424',
-        url: 'https://www.tiktok.com/@hethongcoffee2424',
-        embedUrl: 'https://www.tiktok.com/@hethongcoffee2424',
-        visible: true,
-        isPlaceholder: false,
-        badge: 'Kênh TikTok',
-        color: '#000000',
-        desc: 'Video pha chế, review không gian & khoảnh khắc 24/24'
-      },
-      {
-        id: 'instagram',
-        name: 'Instagram',
-        handle: '@coffee2424',
-        url: 'https://www.instagram.com/coffee2424',
-        embedUrl: '',
-        visible: true,
-        isPlaceholder: true,
-        placeholderText: 'Chờ nhúng Instagram',
-        badge: 'Sắp ra mắt',
-        color: '#E1306C',
-        desc: 'Hình ảnh không gian & feedback từ khách hàng'
-      },
-      {
-        id: 'threads',
-        name: 'Threads',
-        handle: '@coffee2424',
-        url: 'https://www.threads.net/@coffee2424',
-        embedUrl: '',
-        visible: true,
-        isPlaceholder: true,
-        placeholderText: 'Chờ nhúng Threads',
-        badge: 'Sắp ra mắt',
-        color: '#111111',
-        desc: 'Chia sẻ tâm sự đêm muộn & giao lưu cộng đồng'
-      },
-      {
-        id: 'youtube',
-        name: 'YouTube',
-        handle: '@coffee2424',
-        url: 'https://www.youtube.com/@coffee2424',
-        embedUrl: '',
-        visible: true,
-        isPlaceholder: true,
-        placeholderText: 'Chờ nhúng YouTube',
-        badge: 'Sắp ra mắt',
-        color: '#FF0000',
-        desc: 'Podcast, âm nhạc lofi & câu chuyện cà phê'
-      },
-      {
-        id: 'zalo',
-        name: 'Zalo OA',
-        handle: 'COFFEE 24/24',
-        url: 'https://zalo.me/197464281190102692',
-        embedUrl: '',
-        visible: true,
-        isPlaceholder: false,
-        badge: 'Chính thức',
-        color: '#0068FF',
-        desc: 'Quan tâm Zalo OA để nhận voucher thành viên & giải đáp 24/7'
-      }
-    ]
-  },
-  // Quản lý Zalo Official Account & Mã QR (Hiển thị ở chân trang thay chỗ QR menu 2 chi nhánh)
-  zaloOA: {
-    enabled: true,
-    displayMode: 'zalo_only', // 'zalo_only' | 'both' | 'branch_menu_only'
-    title: 'Zalo Official Account',
-    badge: 'KẾT NỐI CHÍNH THỨC',
-    oaName: 'COFFEE 24/24',
-    oaId: '197464281190102692',
-    url: 'https://zalo.me/197464281190102692',
-    qrImage: '/images/qr_zalo_oa.png',
-    desc: 'Quét mã QR bằng Zalo hoặc nhấn nút để quan tâm OA, nhận ngay ưu đãi thành viên & hỗ trợ 24/7.',
-    buttonText: 'Mở Zalo OA Nhận Ưu Đãi'
-  },
-  // Cấu hình Trang Giới Thiệu (About Page CMS)
-  aboutPage: {
-    heroBadge: 'Câu Chuyện Thương Hiệu COFFEE 24/24',
-    heroTitle: 'COFFEE 24/24 Sinh Ra Là Để Giải Quyết Vấn Đề Gì Cho Bạn?',
-    heroSubtitle: 'Chúng tôi không chỉ phục vụ những tách cà phê thơm ngon, mà kiến tạo một trạm dừng chân tiện nghi 24/7 – nơi bạn tự do học tập, làm việc, kết nối và nạp lại năng lượng sống mà không bị bất kỳ rào cản nào bó buộc.',
-    missionsSubtitle: 'SỨ MỆNH PHỤC VỤ',
-    missionsTitle: 'Không Gian Dành Riêng Cho Bạn',
-    missionsDesc: 'Dù bạn là ai và đến vào khung giờ nào, COFFEE 24/24 luôn có một góc hoàn hảo đón chào bạn.',
-    missions: [
-      {
-        id: 'student',
-        title: 'Sinh Viên Học Nhóm & Làm Đồ Án',
-        desc: 'Bàn gỗ dài rộng rãi cho nhóm 8-12 bạn, ổ cắm từng ghế, wifi gigabit kéo file nặng cực nhanh. Không lo ký túc xá đóng cửa, không gian yên tĩnh học tập xuyên đêm.'
-      },
-      {
-        id: 'freelancer',
-        title: 'Dân Chạy Deadline & Freelancer',
-        desc: 'Thoát khỏi 4 bức tường phòng trọ chật hẹp và văn phòng gò bó. Ghế đệm êm ái chống mỏi lưng, điều hòa mát lạnh 24/24 giúp bật tung cảm hứng sáng tạo.'
-      },
-      {
-        id: 'business',
-        title: 'Giao Lưu & Hợp Tác Kinh Doanh',
-        desc: 'Không gian lịch sự, hiện đại, phân khu tách biệt lý tưởng cho các buổi đàm phán hợp đồng, gặp gỡ đối tác quốc tế hoặc bàn bạc dự án startup xuyên múi giờ.'
-      },
-      {
-        id: 'chill',
-        title: 'Góc Nhỏ Xả Stress 1 Mình',
-        desc: 'Một góc sofa êm ái ngả lưng, cắm tai nghe leo vài ván game với wifi ping thấp, nhâm nhi ly nước ngon để tâm trí được xả hơi sau chuỗi ngày làm việc căng thẳng.'
-      }
-    ],
-    amenitiesSubtitle: 'TIỆN NGHI 5 SAO',
-    amenitiesTitle: 'Trang Bị Tận Răng Phục Vụ 24/24',
-    amenitiesDesc: 'Được đầu tư bài bản để mang đến trải nghiệm thâu đêm thoải mái và hiệu quả tối đa.',
-    amenities: [
-      {
-        id: 'power',
-        title: 'Ổ Điện Từng Vị Trí Ngồi',
-        desc: 'Ổ cắm 3 chấu đa năng tại 100% bàn ghế, thoải mái cắm laptop gaming, sạc nhanh điện thoại.'
-      },
-      {
-        id: 'wifi',
-        title: 'Wifi Gigabit Băng Thông Khủng',
-        desc: 'Hệ thống Mesh chuyên dụng, ping game cực thấp, tải file thiết kế nặng hay họp Zoom mượt mà.'
-      },
-      {
-        id: 'ac',
-        title: 'Máy Lạnh 24/24 Mát Rượi',
-        desc: 'Duy trì liên tục 22 - 24°C suốt ngày đêm kèm hệ thống lọc khí trong lành, sảng khoái.'
-      },
-      {
-        id: 'chair',
-        title: 'Bàn Ghế Êm Ái Chống Mỏi Lưng',
-        desc: 'Thiết kế chuẩn độ cao công thái học, nệm ngồi êm ái nâng đỡ cột sống dù ngồi làm việc 8 tiếng.'
-      },
-      {
-        id: 'coffee',
-        title: 'Nước Ngon Rang Mộc Chuẩn Vị',
-        desc: '100% hạt Robusta Đắk Lắk & Arabica Cầu Đất nguyên chất, không phụ gia, giữ tỉnh táo lành mạnh.'
-      },
-      {
-        id: 'kitchen',
-        title: 'Bếp Đêm Phục Vụ 24/7',
-        desc: 'Mì xào trứng bò bốc khói, mì gói xúc xích ốp la, bánh mì que Hải Phòng giòn cay, bánh croissant nướng nóng.'
-      }
-    ]
-  },
-  // Dynamic Navigation Management (6 trang riêng biệt theo yêu cầu của người dùng)
-  navMenu: [
-    { id: 'home', label: 'Trang Chủ', path: '/', visible: true },
-    { id: 'order', label: 'Thực Đơn', path: '/dathang', visible: true },
-    { id: 'promo', label: 'Khuyến Mãi', path: '/khuyenmai', visible: true },
-    { id: 'about', label: 'Giới Thiệu', path: '/gioithieu', visible: true },
-    { id: 'career', label: 'Tuyển Dụng', path: '/tuyendung', visible: true },
-    { id: 'blog', label: 'Bài Viết', path: '/baiviet', visible: true }
-  ]
+  }
 };
 
 export function updateDocumentFavicon(logoUrl) {
   if (typeof document === 'undefined') return;
-  const targetUrl = logoUrl || '/images/logo.jpg';
+  const targetUrl = rewriteMediaUrl(logoUrl || '/images/optimized/general_logo_cloud.webp');
   let link = document.querySelector("link[rel*='icon']");
   if (!link) {
     link = document.createElement('link');
@@ -899,19 +1141,19 @@ export function getSiteConfig() {
     };
 
     // Restore custom images if stored in dedicated keys
-    if (customLeftImg && (leftConfig.image === '__STORED_LEFT__' || !leftConfig.image || leftConfig.image === '/images/poster_vertical_left.jpg')) {
+    if (customLeftImg && (leftConfig.image === '__STORED_LEFT__' || !leftConfig.image || leftConfig.image === '/images/optimized/promos_1792406318618_erer5hh.webp')) {
       leftConfig.image = customLeftImg;
     }
-    if (customRightImg && (rightConfig.image === '__STORED_RIGHT__' || !rightConfig.image || rightConfig.image === '/images/poster_vertical_right.jpg')) {
+    if (customRightImg && (rightConfig.image === '__STORED_RIGHT__' || !rightConfig.image || rightConfig.image === '/images/optimized/promos_1792406324015_rce3jj8.webp')) {
       rightConfig.image = customRightImg;
     }
 
     // Auto-upgrade to vertical poster images if still pointing to old small images
-    if (leftConfig.image === '/images/signature_drinks.jpg' || !leftConfig.image) {
-      leftConfig.image = customLeftImg || '/images/poster_vertical_left.jpg';
+    if (leftConfig.image === '/images/optimized/dishes_1792406173532_rzg1kt5.webp' || !leftConfig.image) {
+      leftConfig.image = customLeftImg || '/images/optimized/promos_1792406318618_erer5hh.webp';
     }
-    if (rightConfig.image === '/images/promo_banner.jpg' || !rightConfig.image) {
-      rightConfig.image = customRightImg || '/images/poster_vertical_right.jpg';
+    if (rightConfig.image === '/images/optimized/promos_1792406330432_gtr3gbp.webp' || !rightConfig.image) {
+      rightConfig.image = customRightImg || '/images/optimized/promos_1792406324015_rce3jj8.webp';
     }
 
     const updatedSlogan = (!parsed.slogan || parsed.slogan === 'Thức Cùng Đam Mê' || parsed.slogan === 'En Joy Your Life') ? 'Enjoy Your Life' : parsed.slogan;
@@ -1018,18 +1260,25 @@ export function getSiteConfig() {
     };
     // Luôn ưu tiên ảnh thật người dùng đã tải lên, tuyệt đối không dùng ảnh mẫu
     if (customHeroBannerMedia && customHeroBannerMedia !== '__STORED_HERO_MEDIA__') {
-      heroBannerConfig.mediaUrl = customHeroBannerMedia;
+      heroBannerConfig.mediaUrl = rewriteMediaUrl(customHeroBannerMedia);
     }
 
     // Restore custom logo if stored in dedicated key
     const customLogo = localStorage.getItem('coffee2424_brand_logo_img');
-    let resolvedLogo = customLogo || parsed.logo || DEFAULT_SITE_CONFIG.logo || '/images/logo.jpg';
+    let resolvedLogo = rewriteMediaUrl(customLogo || parsed.logo || DEFAULT_SITE_CONFIG.logo || '/images/optimized/general_logo_cloud.webp');
     updateDocumentFavicon(resolvedLogo);
 
     const orderOnlineConfig = {
       ...DEFAULT_SITE_CONFIG.orderOnline,
       ...(parsed.orderOnline || {})
     };
+    // Tự động chuyển link KiotViet cũ sang iPOS mới nếu dữ liệu cache/cloud chưa cập nhật
+    if (!orderOnlineConfig.url || orderOnlineConfig.url.includes('web-store.online')) {
+      orderOnlineConfig.url = DEFAULT_ORDER_URL;
+      orderOnlineConfig.branch96D5Url = DEFAULT_ORDER_URL;
+      orderOnlineConfig.branch413PhiUrl = DEFAULT_ORDER_URL;
+      orderOnlineConfig.buttonText = 'Đặt Món Ngay (iPOS)';
+    }
 
     // Đồng bộ trạng thái hiển thị của khối Món Mới (newDishes) theo cấu hình người dùng lưu
     const isNewDishesExplicitlyEnabled = parsed.newDishesSection?.enabled !== false;
@@ -1098,7 +1347,7 @@ export function getSiteConfig() {
       if (storedImg) {
         finalImg = storedImg;
       } else if (finalImg === `__STORED_SPACE_PHOTO_${idx}__` || !finalImg) {
-        finalImg = storedImg || defaultSpacePhotos[idx]?.image || '/images/branch_413phi.webp';
+        finalImg = storedImg || defaultSpacePhotos[idx]?.image || '/images/optimized/branches_1792826467238_mtv44l2.webp';
       }
       return {
         ...photo,
@@ -1117,7 +1366,7 @@ export function getSiteConfig() {
       photos: resolvedSpacePhotos
     };
 
-    return {
+    return rewriteSupabaseMediaUrls({
       ...DEFAULT_SITE_CONFIG,
       ...parsed,
       spaceAmenities: resolvedSpaceAmenities,
@@ -1146,7 +1395,7 @@ export function getSiteConfig() {
         ...(parsed.checkinHashtagBanner || {})
       },
       sideBanners: {
-        enabled: parsed.sideBanners?.enabled !== undefined ? parsed.sideBanners.enabled : true,
+        enabled: parsed.sideBanners?.enabled !== undefined ? parsed.sideBanners.enabled : DEFAULT_SITE_CONFIG.sideBanners.enabled,
         left: leftConfig,
         right: rightConfig
       },
@@ -1186,7 +1435,7 @@ export function getSiteConfig() {
           ...(parsed.promotionsPageConfig?.hotline || {})
         }
       }
-    };
+    });
   } catch (e) {
     console.error('Error loading config:', e);
   }
@@ -1200,7 +1449,9 @@ export function getSiteConfig() {
 export function openOrderOnlineWeb(customUrl) {
   if (typeof window === 'undefined') return;
   const cfg = getSiteConfig();
-  const targetUrl = customUrl || cfg.orderOnline?.url || 'https://coffee2424.web-store.online';
+  const targetUrl = (customUrl && !customUrl.includes('web-store.online'))
+    ? customUrl
+    : (cfg.orderOnline?.url || DEFAULT_ORDER_URL);
   const openMode = cfg.orderOnline?.openMode || 'new_tab';
   if (openMode === 'same_tab') {
     window.location.href = targetUrl;
@@ -1341,7 +1592,7 @@ export function saveSiteConfig(newConfig) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(safeConfig));
     }
 
-    updateDocumentFavicon(brandLogo || '/images/logo.jpg');
+    updateDocumentFavicon(brandLogo || '/images/optimized/general_logo_cloud.webp');
     window.dispatchEvent(new Event('site-config-updated'));
 
     // TÁCH BIỆT 100%: Dòng 'main' chỉ lưu các cài đặt chung của trang (Page Builder, Giới thiệu, Liên hệ...)
@@ -1366,44 +1617,130 @@ export function saveSiteConfig(newConfig) {
   }
 }
 
+function hasLocalModuleCache(id) {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (id === 'main' || id === 'promotions') return Boolean(localStorage.getItem(STORAGE_KEY));
+    if (id === 'articles') return localStorage.getItem('coffee2424_articles') !== null;
+    if (id === 'jobs') return localStorage.getItem('coffee2424_jobs') !== null;
+    if (id === 'branches') return localStorage.getItem('coffee2424_branches') !== null;
+    if (id === 'logo') return Boolean(localStorage.getItem('coffee2424_logo_config') || localStorage.getItem(STORAGE_KEY));
+    if (id === 'heroBanner') return Boolean(localStorage.getItem('coffee2424_hero_banner') || localStorage.getItem(STORAGE_KEY));
+  } catch (_) {}
+  return false;
+}
+
 /**
- * Đồng bộ cấu hình từ Supabase Cloud về máy client khi khởi động web
- * @param {boolean} force - Ép buộc kéo về ngay cả khi đang chạy trên localhost
+ * Đồng bộ cấu hình từ Supabase Cloud về máy client theo cơ chế:
+ * - Mỗi lần F5 / mở trang: Kiểm tra phiên bản siêu nhẹ (id, updated_at ~300 bytes)
+ * - Không có gì mới -> KHÔNG tải lại JSON, KHÔNG tải lại ảnh (báo log gọn gàng)
+ * - Có mục mới -> CHỈ tải đúng những mục vừa đổi!
+ * @param {boolean} force - Ép buộc kéo toàn bộ dữ liệu mới nhất (On-demand Revalidation)
  */
 export async function syncSiteConfigWithCloud(force = false) {
   try {
-    const [cloudConfig, cloudArticles, cloudPromos, cloudJobs, cloudBranches, cloudLogo, cloudHeroBanner] = await Promise.all([
-      fetchCloudSiteConfig(),
-      fetchCloudItem('articles'),
-      fetchCloudItem('promotions'),
-      fetchCloudItem('jobs'),
-      fetchCloudItem('branches'),
-      fetchCloudItem('logo'),
-      fetchCloudItem('heroBanner')
-    ]);
+    const isRevalidating = Boolean(force) || consumeOnDemandRevalidateFlag();
+    const manifest = await fetchCloudVersionManifest(isRevalidating);
+    const cloudVersions = manifest.versions || {};
+    const prevVersions = manifest.previousVersions || {};
+
+    // Nếu đã vừa kiểm tra trong cùng 1 lần tải trang (chuyển route SPA < 10s) -> không gọi lại
+    if (!isRevalidating && manifest.fromCache && hasLocalModuleCache('main')) {
+      return getSiteConfig();
+    }
+
+    const trackedIds = ['main', 'articles', 'promotions', 'jobs', 'branches', 'logo', 'heroBanner'];
+    // Chỉ lấy những mục thực sự tồn tại trên Supabase và có phiên bản mới hơn (hoặc chưa có cache local)
+    const idsToFetch = trackedIds.filter(id => {
+      if (!(id in cloudVersions)) return false;
+      if (force) return true;
+      if (!hasLocalModuleCache(id)) return true;
+      return cloudVersions[id] !== prevVersions[id];
+    });
+
+    if (isRevalidating) {
+      resetOnDemandRevalidateFlag();
+    }
+
+    if (idsToFetch.length === 0) {
+      console.info('✓ [Cache] Dữ liệu đã là mới nhất (không có thay đổi mới trên Supabase — không tải lại).');
+      return getSiteConfig();
+    }
+
+    const fetchedMap = await fetchCloudItemsByIds(idsToFetch);
+    return applyFetchedCloudModules(fetchedMap, isRevalidating);
+  } catch (err) {
+    console.warn('Lỗi khi tải cấu hình từ Supabase:', err);
+  }
+  return null;
+}
+
+/**
+ * Tải ngay duy nhất 1 module vừa được Supabase Realtime Broadcast thông báo có cập nhật mới.
+ * Tránh tải lại toàn bộ site_config và đảm bảo bài đăng mới hiện ngay không cần F5!
+ */
+export async function syncSingleCloudModule(id, incomingUpdatedAt) {
+  if (!id || id === 'analytics') return null;
+  try {
+    const meta = getCloudCacheMeta();
+    if (incomingUpdatedAt && meta.versions?.[id] === incomingUpdatedAt && hasLocalModuleCache(id)) {
+      return null;
+    }
+
+    const data = await fetchCloudItem(id);
+    if (!data) return null;
+
+    const shouldClearMedia = id === 'logo' || id === 'heroBanner' || id === 'main';
+    return applyFetchedCloudModules({ [id]: data }, shouldClearMedia);
+  } catch (err) {
+    console.warn(`Lỗi đồng bộ tức thì module [${id}]:`, err);
+    return null;
+  }
+}
+
+function applyFetchedCloudModules(fetchedMap, shouldClearMedia = false) {
+  const cloudConfig = fetchedMap.main || null;
+  const cloudArticles = fetchedMap.articles || null;
+  const cloudPromos = fetchedMap.promotions || null;
+  const cloudJobs = fetchedMap.jobs || null;
+  const cloudBranches = fetchedMap.branches || null;
+  const cloudLogo = fetchedMap.logo || null;
+  const cloudHeroBanner = fetchedMap.heroBanner || null;
+
+  if (shouldClearMedia) {
+    clearMediaBrowserCache();
+  }
 
     // 0. Đồng bộ độc lập ẢNH BÌA HERO (Tách biệt 100%, ưu tiên row 'heroBanner')
     const finalHeroMedia = cloudHeroBanner?.mediaUrl || cloudConfig?.heroBanner16x9?.mediaUrl;
-    if (finalHeroMedia && finalHeroMedia !== '/images/hero_banner.jpg') {
+    if (finalHeroMedia && finalHeroMedia !== '/images/optimized/hero_hero_banner_16x9.webp') {
       try {
         localStorage.setItem('coffee2424_hero_banner_media', finalHeroMedia);
         if (cloudHeroBanner) {
           localStorage.setItem('coffee2424_hero_banner', JSON.stringify(cloudHeroBanner));
         }
         window.dispatchEvent(new Event('hero-banner-updated'));
+        if (!cloudConfig) {
+          window.dispatchEvent(new Event('site-config-updated'));
+        }
       } catch (_) {}
     }
 
     // 0.1. Đồng bộ độc lập LOGO & THƯƠNG HIỆU (Tách biệt 100%, ưu tiên row 'logo')
     const finalLogo = cloudLogo?.logo || cloudConfig?.logo;
-    if (finalLogo) {
+    if (finalLogo || cloudLogo) {
       try {
-        localStorage.setItem('coffee2424_brand_logo_img', finalLogo);
+        if (finalLogo) {
+          localStorage.setItem('coffee2424_brand_logo_img', finalLogo);
+          updateDocumentFavicon(finalLogo);
+        }
         if (cloudLogo) {
           localStorage.setItem('coffee2424_logo_config', JSON.stringify(cloudLogo));
         }
-        updateDocumentFavicon(finalLogo);
         window.dispatchEvent(new Event('logo-updated'));
+        if (!cloudConfig) {
+          window.dispatchEvent(new Event('site-config-updated'));
+        }
       } catch (_) {}
     }
 
@@ -1449,11 +1786,34 @@ export async function syncSiteConfigWithCloud(force = false) {
       } catch (_) {}
     }
 
-    // 3. Đồng bộ độc lập CHI NHÁNH (Tách biệt 100%, CHỈ lấy từ row 'branches' độc lập)
-    if (Array.isArray(cloudBranches) && cloudBranches.length > 0) {
+    // 3. Đồng bộ độc lập CHI NHÁNH (Tách biệt 100%, hỗ trợ cả Array & { list, deletedIds })
+    if (cloudBranches) {
       try {
-        localStorage.setItem('coffee2424_branches', JSON.stringify(cloudBranches));
-        window.dispatchEvent(new Event('branches-updated'));
+        const list = Array.isArray(cloudBranches)
+          ? cloudBranches
+          : (Array.isArray(cloudBranches.list) ? cloudBranches.list : null);
+        if (list && list.length > 0) {
+          localStorage.setItem('coffee2424_branches', JSON.stringify(list));
+          window.dispatchEvent(new Event('branches-updated'));
+        }
+      } catch (_) {}
+    }
+
+    // 4. Nếu chỉ có riêng row 'promotions' cập nhật (không kèm row 'main')
+    if (cloudPromos && !cloudConfig) {
+      try {
+        const stored = getSiteConfig();
+        const promoList = Array.isArray(cloudPromos.promotionsList)
+          ? cloudPromos.promotionsList
+          : (Array.isArray(cloudPromos) ? cloudPromos : null);
+        const updatedLocal = {
+          ...stored,
+          ...(promoList ? { promotionsList: promoList } : {}),
+          ...(cloudPromos.promotionsSection ? { promotionsSection: cloudPromos.promotionsSection } : {}),
+          ...(cloudPromos.promotionsPageConfig ? { promotionsPageConfig: cloudPromos.promotionsPageConfig } : {})
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLocal));
+        window.dispatchEvent(new Event('site-config-updated'));
       } catch (_) {}
     }
 
@@ -1668,13 +2028,10 @@ export async function syncSiteConfigWithCloud(force = false) {
       }
 
       window.dispatchEvent(new Event('site-config-updated'));
-      console.info('✓ Đã đồng bộ cấu hình thành công từ Supabase Cloud!');
+      console.info('✓ Đã đồng bộ cấu hình mới từ Supabase Cloud!');
       return mergedConfig;
     }
-  } catch (err) {
-    console.warn('Lỗi khi tải cấu hình từ Supabase:', err);
-  }
-  return null;
+    return getSiteConfig();
 }
 
 /**

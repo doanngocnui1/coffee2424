@@ -230,7 +230,7 @@ export default function HomePage({ navigate, onSelectBranch }) {
     icon: Coffee,
     highlights: ['100% Robusta & Arabica Cầu Đất', 'Rang mộc nguyên chất'],
     story: 'Chúng tôi tuyển chọn 100% hạt Robusta Đắk Lắk và Arabica Cầu Đất thơm nồng nàn.',
-    image: '/images/journey_espresso.jpg',
+    image: '/images/optimized/offerings_1792491923412_qmbuc2p.webp',
     ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
     ctaLink: '/dathang'
   };
@@ -1164,7 +1164,7 @@ export default function HomePage({ navigate, onSelectBranch }) {
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                       onError={(e) => {
-                        e.currentTarget.src = '/images/branch_413phi.webp';
+                        e.currentTarget.src = '/images/optimized/branches_1792826467238_mtv44l2.webp';
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">

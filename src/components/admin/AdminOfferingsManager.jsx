@@ -83,7 +83,7 @@ export default function AdminOfferingsManager({ config, onSaveConfig, triggerAle
       subtitle: 'Hương vị độc đáo, tươi mới mỗi ngày',
       story: 'Mô tả chi tiết câu chuyện, nguồn gốc nguyên liệu và cảm nhận tinh tế khi thưởng thức món tại Coffee 24/24.',
       highlights: ['Món đặc trưng 1', 'Món đặc trưng 2', 'Món đặc trưng 3'],
-      image: '/images/promo_banner.jpg',
+      image: '/images/optimized/promos_1792406330432_gtr3gbp.webp',
       ctaText: 'Xem Chi Tiết Món & Đặt Ngay',
       ctaLink: '/dathang'
     };
@@ -159,7 +159,7 @@ export default function AdminOfferingsManager({ config, onSaveConfig, triggerAle
 
   // Mở công cụ cắt & căn chỉnh ảnh tỉ lệ vuông 1:1 cho ảnh hiện tại
   const handleOpenCropperForCurrent = () => {
-    const currentSrc = currentItem.image || '/images/journey_espresso.jpg';
+    const currentSrc = currentItem.image || '/images/optimized/offerings_1792491923412_qmbuc2p.webp';
     setCropperImageUrl(currentSrc);
     setIsCropperOpen(true);
   };
@@ -552,7 +552,7 @@ export default function AdminOfferingsManager({ config, onSaveConfig, triggerAle
                   title="Nhấn để mở công cụ cắt ảnh tỉ lệ vuông 1:1"
                 >
                   <img 
-                    src={currentItem.image || '/images/journey_espresso.jpg'} 
+                    src={currentItem.image || '/images/optimized/offerings_1792491923412_qmbuc2p.webp'} 
                     alt="Preview 1:1" 
                     className="w-full h-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -754,7 +754,7 @@ export default function AdminOfferingsManager({ config, onSaveConfig, triggerAle
                 <div className={`${previewMode === 'mobile' ? 'w-full' : 'lg:col-span-6'} flex justify-center w-full`}>
                   <div className="relative w-full aspect-square max-w-[420px] rounded-2xl overflow-hidden bg-stone-900 shadow-md">
                     <img 
-                      src={previewItem.image || '/images/hero_banner.jpg'} 
+                      src={previewItem.image || '/images/optimized/hero_hero_banner_16x9.webp'} 
                       alt={previewItem.title} 
                       className="w-full h-full aspect-square object-cover"
                     />

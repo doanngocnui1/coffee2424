@@ -1,261 +1,292 @@
 export const DEFAULT_JOBS = [
   {
-    id: 'tong-quan-ly',
-    title: 'Tổng Quản Lý (General Manager)',
-    department: 'Ban Điều Hành',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '30.000.000đ - 45.000.000đ/tháng (+ Thưởng doanh số toàn chuỗi)',
-    shift: 'Giờ hành chính & theo lịch điều hành hệ thống',
-    locations: ['Trụ sở chính & Hệ thống chi nhánh Coffee 24/24'],
-    description: 'Hoạch định chiến lược kinh doanh, tối ưu hóa lợi nhuận, quản trị ngân sách và chỉ đạo toàn diện hoạt động vận hành, nhân sự, chuỗi cung ứng của thương hiệu COFFEE 24/24.',
-    requirements: [
-      'Tối thiểu 3-5 năm kinh nghiệm Tổng quản lý / Quản lý cấp cao trong chuỗi F&B hoặc bán lẻ',
-      'Tư duy chiến lược, khả năng phân tích P&L và quản trị tài chính xuất sắc',
-      'Kỹ năng lãnh đạo, truyền cảm hứng và xây dựng văn hóa doanh nghiệp'
+    "id": "tong-quan-ly",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Giờ hành chính & theo lịch điều hành hệ thống",
+    "title": "Tổng Quản Lý (General Manager)",
+    "active": false,
+    "salary": "30.000.000đ - 45.000.000đ/tháng (+ Thưởng doanh số toàn chuỗi)",
+    "benefits": [
+      "Thưởng quý, thưởng năm theo kết quả kinh doanh toàn hệ thống",
+      "Chính sách cổ phần thưởng / ESOP cho quản lý cấp cao",
+      "Bảo hiểm sức khỏe cao cấp toàn diện (PVI/Bảo Việt)"
     ],
-    benefits: [
-      'Thưởng quý, thưởng năm theo kết quả kinh doanh toàn hệ thống',
-      'Chính sách cổ phần thưởng / ESOP cho quản lý cấp cao',
-      'Bảo hiểm sức khỏe cao cấp toàn diện (PVI/Bảo Việt)'
+    "locations": [
+      "Trụ sở chính & Hệ thống chi nhánh Coffee 24/24"
     ],
-    active: true
+    "department": "Ban Điều Hành",
+    "description": "Hoạch định chiến lược kinh doanh, tối ưu hóa lợi nhuận, quản trị ngân sách và chỉ đạo toàn diện hoạt động vận hành, nhân sự, chuỗi cung ứng của thương hiệu COFFEE 24/24.",
+    "requirements": [
+      "Tối thiểu 3-5 năm kinh nghiệm Tổng quản lý / Quản lý cấp cao trong chuỗi F&B hoặc bán lẻ",
+      "Tư duy chiến lược, khả năng phân tích P&L và quản trị tài chính xuất sắc",
+      "Kỹ năng lãnh đạo, truyền cảm hứng và xây dựng văn hóa doanh nghiệp"
+    ]
   },
   {
-    id: 'giam-doc-van-hanh',
-    title: 'Giám Đốc Vận Hành (Chief Operating Officer - COO)',
-    department: 'Ban Điều Hành',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '28.000.000đ - 40.000.000đ/tháng (+ KPI Vận hành)',
-    shift: 'Giờ hành chính & giám sát vận hành 24/7',
-    locations: ['Toàn bộ hệ thống chi nhánh COFFEE 24/24'],
-    description: 'Xây dựng quy trình chuẩn SOP, quản lý vận hành chuỗi 24/24 không gián đoạn, kiểm soát chi phí nguyên vật liệu, nâng cao trải nghiệm khách hàng và mở rộng hệ thống chi nhánh.',
-    requirements: [
-      'Tối thiểu 3 năm kinh nghiệm Giám đốc vận hành / Trưởng phòng vận hành chuỗi F&B 24/7',
-      'Am hiểu sâu sắc mô hình F&B phục vụ đêm, an ninh và chuỗi cung ứng',
-      'Khả năng xử lý khủng hoảng và quản trị rủi ro vận hành'
+    "id": "giam-doc-van-hanh",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Giờ hành chính & giám sát vận hành 24/7",
+    "title": "Giám Đốc Vận Hành (Chief Operating Officer - COO)",
+    "active": false,
+    "salary": "28.000.000đ - 40.000.000đ/tháng (+ KPI Vận hành)",
+    "benefits": [
+      "Gói đãi ngộ cạnh tranh, thưởng KPI vận hành định kỳ",
+      "Xe đưa đón công tác và phụ cấp chức vụ",
+      "Lộ trình phát triển đồng hành cùng sự mở rộng thương hiệu"
     ],
-    benefits: [
-      'Gói đãi ngộ cạnh tranh, thưởng KPI vận hành định kỳ',
-      'Xe đưa đón công tác và phụ cấp chức vụ',
-      'Lộ trình phát triển đồng hành cùng sự mở rộng thương hiệu'
+    "locations": [
+      "Toàn bộ hệ thống chi nhánh COFFEE 24/24"
     ],
-    active: true
+    "department": "Ban Điều Hành",
+    "description": "Xây dựng quy trình chuẩn SOP, quản lý vận hành chuỗi 24/24 không gián đoạn, kiểm soát chi phí nguyên vật liệu, nâng cao trải nghiệm khách hàng và mở rộng hệ thống chi nhánh.",
+    "requirements": [
+      "Tối thiểu 3 năm kinh nghiệm Giám đốc vận hành / Trưởng phòng vận hành chuỗi F&B 24/7",
+      "Am hiểu sâu sắc mô hình F&B phục vụ đêm, an ninh và chuỗi cung ứng",
+      "Khả năng xử lý khủng hoảng và quản trị rủi ro vận hành"
+    ]
   },
   {
-    id: 'ke-toan',
-    title: 'Kế Toán Tổng Hợp / Kế Toán F&B',
-    department: 'Phòng Kế Toán - Tài Chính',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '10.000.000đ - 15.000.000đ/tháng',
-    shift: 'Hành chính (8h00 - 17h30 từ Thứ 2 đến Thứ 7)',
-    locations: ['Văn phòng điều hành COFFEE 24/24'],
-    description: 'Kiểm soát dòng tiền doanh thu bán hàng theo ca 24/24, theo dõi nhập - xuất - tồn nguyên vật liệu kho, lập báo cáo thuế, hóa đơn điện tử và bảng lương nhân sự.',
-    requirements: [
-      'Tốt nghiệp Cao đẳng/Đại học chuyên ngành Kế toán, Tài chính',
-      'Tối thiểu 1-2 năm kinh nghiệm kế toán trong lĩnh vực F&B hoặc nhà hàng/chuỗi',
-      'Thành thạo phần mềm MISA, Excel và các phần mềm POS (iPOS/CukCuk)'
+    "id": "ke-toan",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Hành chính (8h00 - 17h30 từ Thứ 2 đến Thứ 7)",
+    "title": "Kế Toán Tổng Hợp / Kế Toán F&B",
+    "active": false,
+    "salary": "10.000.000đ - 15.000.000đ/tháng",
+    "benefits": [
+      "Đầy đủ BHXH, BHYT, BHTN theo quy định nhà nước",
+      "Thưởng tháng 13 và thưởng các dịp Lễ, Tết",
+      "Môi trường làm việc chuyên nghiệp, cơ hội học hỏi cao"
     ],
-    benefits: [
-      'Đầy đủ BHXH, BHYT, BHTN theo quy định nhà nước',
-      'Thưởng tháng 13 và thưởng các dịp Lễ, Tết',
-      'Môi trường văn phòng trẻ trung, phụ cấp cơm trưa và cà phê mỗi ngày'
+    "locations": [
+      "Văn phòng điều hành COFFEE 24/24"
     ],
-    active: true
+    "department": "Phòng Kế Toán - Tài Chính",
+    "description": "Kiểm soát dòng tiền doanh thu bán hàng theo ca 24/24, theo dõi nhập - xuất - tồn nguyên vật liệu kho, lập báo cáo thuế, hóa đơn điện tử và bảng lương nhân sự.",
+    "requirements": [
+      "Tốt nghiệp Cao đẳng/Đại học chuyên ngành Kế toán, Tài chính",
+      "Tối thiểu 1-2 năm kinh nghiệm kế toán trong lĩnh vực F&B hoặc nhà hàng/chuỗi",
+      "Thành thạo phần mềm MISA, Excel và các phần mềm POS (iPOS/CukCuk)"
+    ]
   },
   {
-    id: 'marketing',
-    title: 'Chuyên Viên Marketing & Truyền Thông Thương Hiệu',
-    department: 'Phòng Marketing',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '12.000.000đ - 18.000.000đ/tháng (+ Thưởng chiến dịch)',
-    shift: 'Giờ hành chính linh hoạt',
-    locations: ['Văn phòng điều hành & Các chi nhánh'],
-    description: 'Lên kế hoạch và triển khai các chiến dịch truyền thông quảng bá thương hiệu, sáng tạo nội dung TikTok/Facebook/Instagram, tổ chức sự kiện acoustic và quản lý chương trình khách hàng thân thiết.',
-    requirements: [
-      'Có từ 1-2 năm kinh nghiệm Marketing ngành F&B, chuỗi đồ uống hoặc Lifestyle',
-      'Bắt trend nhanh, có gu thẩm mỹ tốt, kỹ năng viết bài và sáng tạo nội dung cuốn hút',
-      'Kỹ năng chụp ảnh/quay video cơ bản trên điện thoại hoặc máy ảnh'
+    "id": "marketing",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Hành chính & linh hoạt theo các sự kiện truyền thông",
+    "title": "Chuyên Viên Marketing & Truyền Thông Thương Hiệu",
+    "active": false,
+    "salary": "12.000.000đ - 18.000.000đ/tháng",
+    "benefits": [
+      "Ngân sách thực thi chiến dịch lớn, tự do đề xuất ý tưởng",
+      "Thưởng theo hiệu quả tăng trưởng chiến dịch marketing",
+      "Cà phê miễn phí không giới hạn tại tất cả chi nhánh"
     ],
-    benefits: [
-      'Thưởng theo hiệu quả từng chiến dịch quảng cáo và tăng trưởng doanh thu',
-      'Ngân sách thử nghiệm các ý tưởng sáng tạo mới',
-      'Cà phê và đồ uống miễn phí không giới hạn'
+    "locations": [
+      "Văn phòng điều hành COFFEE 24/24"
     ],
-    active: true
+    "department": "Phòng Marketing & Thương Hiệu",
+    "description": "Lên kế hoạch và thực thi các chiến dịch marketing quảng bá thương hiệu, quản trị fanpage/TikTok, sản xuất nội dung visual sáng tạo và thúc đẩy doanh thu các combo bán chạy.",
+    "requirements": [
+      "Tối thiểu 1-2 năm kinh nghiệm Marketing trong ngành F&B, chuỗi bán lẻ hoặc Agency",
+      "Gu thẩm mỹ hiện đại, bắt trend TikTok/Reels tốt",
+      "Kỹ năng viết lách lôi cuốn, tư duy sáng tạo đổi mới"
+    ]
   },
   {
-    id: 'quan-ly-chi-nhanh',
-    title: 'Quản Lý Chi Nhánh (Cửa Hàng Trưởng / Store Manager)',
-    department: 'Khối Vận Hành Cửa Hàng',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '12.000.000đ - 16.000.000đ/tháng (+ Thưởng doanh số chi nhánh)',
-    shift: 'Xoay ca theo yêu cầu điều hành cơ sở',
-    locations: ['Chi nhánh 413 Phan Huy Ích (Gò Vấp) & 96 D5 (Bình Thạnh)'],
-    description: 'Chịu trách nhiệm toàn diện doanh số, chất lượng phục vụ, quản lý tài sản, điều phối lịch làm việc của nhân sự tại chi nhánh và giải quyết các phản hồi của khách hàng 24/24.',
-    requirements: [
-      'Tối thiểu 1-2 năm kinh nghiệm Cửa hàng trưởng/phó chuỗi cà phê/F&B',
-      'Kỹ năng quản trị con người, sắp xếp lịch ca và đào tạo nhân viên',
-      'Nhiệt huyết, tinh thần trách nhiệm cao và sẵn sàng hỗ trợ ca đêm khi cần'
+    "id": "quan-ly-chi-nhanh",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Linh hoạt theo ca vận hành (ưu tiên giám sát ca cao điểm & ca đêm)",
+    "title": "Quản Lý Chi Nhánh (Store Manager)",
+    "active": false,
+    "salary": "12.000.000đ - 16.000.000đ/tháng (+ Thưởng doanh số chi nhánh)",
+    "benefits": [
+      "Thưởng doanh số chi nhánh hằng tháng hấp dẫn",
+      "Chính sách phụ cấp thâm niên và phúc lợi đầy đủ",
+      "Lộ trình thăng tiến rõ ràng lên Quản lý khu vực (Area Manager)"
     ],
-    benefits: [
-      'Thưởng phần trăm doanh số vượt chỉ tiêu của chi nhánh hàng tháng',
-      'Lộ trình thăng tiến lên Quản lý khu vực (Area Manager)',
-      'Chế độ bảo hiểm và phúc lợi đầy đủ'
+    "locations": [
+      "Chi nhánh 413 Phan Huy Ích (Gò Vấp)",
+      "Chi nhánh 96 D5 (Bình Thạnh)"
     ],
-    active: true
+    "department": "Khối Cửa Hàng Vận Hành",
+    "description": "Chịu trách nhiệm toàn diện về doanh thu, chi phí, chất lượng phục vụ và nhân sự tại cửa hàng; đảm bảo tiêu chuẩn vận hành 24/24 luôn ở mức cao nhất.",
+    "requirements": [
+      "Tối thiểu 1-2 năm kinh nghiệm Cửa hàng trưởng/Quản lý chuỗi cà phê hoặc F&B",
+      "Kỹ năng quản lý nhân sự, xử lý tình huống khéo léo và kiểm soát chi phí tốt",
+      "Chịu được áp lực công việc trong môi trường vận hành 24/7"
+    ]
   },
   {
-    id: 'ca-truong',
-    title: 'Ca Trưởng Cửa Hàng (Shift Leader)',
-    department: 'Khối Vận Hành Cửa Hàng',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '8.500.000đ - 11.500.000đ/tháng (+ Phụ cấp ca đêm & Thưởng KPI)',
-    shift: 'Xoay ca 8 tiếng (Ca sáng: 6h-14h | Ca chiều: 14h-22h | Ca đêm: 22h-6h)',
-    locations: ['Tất cả các chi nhánh'],
-    description: 'Giám sát hoạt động vận hành trong ca, kiểm soát chất lượng đồ uống, phân công vị trí cho Barista/Phục vụ, kiểm kê bàn giao tiền mặt và xử lý sự cố phát sinh trong ca.',
-    requirements: [
-      'Tối thiểu 6 tháng - 1 năm kinh nghiệm Trưởng ca hoặc Barista cứng ngành F&B',
-      'Nhanh nhẹn, có kỹ năng bao quát và giải quyết tình huống linh hoạt',
-      'Gắn bó lâu dài và có thể làm việc xoay ca linh hoạt'
+    "id": "ca-truong",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Xoay ca 8 tiếng: Sáng (6h-14h) | Chiều (14h-22h) | Đêm (22h-6h)",
+    "title": "Trưởng Ca Vận Hành 24/7 (Shift Leader)",
+    "active": false,
+    "salary": "8.500.000đ - 11.500.000đ/tháng (+ Phụ cấp ca đêm)",
+    "benefits": [
+      "Phụ cấp làm việc ca đêm theo quy định hấp dẫn",
+      "Được đào tạo kỹ năng quản lý và lãnh đạo đội ngũ",
+      "Đánh giá xét tăng lương định kỳ 6 tháng/lần"
     ],
-    benefits: [
-      'Phụ cấp ca đêm đặc biệt, tips chia đều theo ca',
-      'Cơ hội thăng tiến lên Cửa hàng phó sau 6 tháng đánh giá năng lực',
-      'Đầy đủ chế độ bảo hiểm theo luật'
+    "locations": [
+      "Hệ thống chi nhánh Coffee 24/24"
     ],
-    active: true
+    "department": "Khối Cửa Hàng Vận Hành",
+    "description": "Điều phối hoạt động trong ca trực, phân công công việc cho Barista và nhân viên phục vụ, giải quyết thắc mắc của khách hàng và bàn giao ca chuyên nghiệp.",
+    "requirements": [
+      "Tối thiểu 6 tháng - 1 năm kinh nghiệm Trưởng ca hoặc Barista cứng tại chuỗi cà phê",
+      "Giao tiếp tự tin, có tinh thần trách nhiệm và bao quát công việc tốt",
+      "Linh hoạt sắp xếp thời gian làm ca đêm"
+    ]
   },
   {
-    id: 'pha-che',
-    title: 'Nhân Viên Pha Chế (Barista Chuyên Nghiệp)',
-    department: 'Bộ Phận Pha Chế',
-    type: 'Toàn thời gian / Bán thời gian (Full-time / Part-time)',
-    salary: '25.000đ - 35.000đ/giờ hoặc 7.000.000đ - 9.500.000đ/tháng (+ Phụ cấp đêm 30%)',
-    shift: 'Linh hoạt theo ca: Ca 1 (6h-14h), Ca 2 (14h-22h), Ca 3 (22h-6h)',
-    locations: ['Chi nhánh 413 Phan Huy Ích & 96 D5'],
-    description: 'Pha chế các dòng cà phê phin mộc truyền thống, espresso máy Ý, cold brew ủ lạnh, trà trái cây và kem béo theo chuẩn định lượng công thức của COFFEE 24/24.',
-    requirements: [
-      'Yêu thích hương vị cà phê và tinh thần cẩn thận, sạch sẽ',
-      'Ưu tiên ứng viên có kinh nghiệm máy pha espresso và tạo bọt sữa latte',
-      'Chưa có kinh nghiệm sẽ được đào tạo bài bản từ đầu miễn phí'
+    "id": "pha-che",
+    "type": "Toàn thời gian hoặc Bán thời gian",
+    "shift": "Linh hoạt: Part-time (4-6 tiếng/ngày) hoặc Full-time (8 tiếng/ngày)",
+    "title": "Nhân Viên Pha Chế (Barista Chuyên Nghiệp)",
+    "active": true,
+    "salary": "25.000đ - 30.000đ/giờ",
+    "urgent": true,
+    "benefits": [
+      "Được đào tạo bài bản kỹ thuật Latte Art và kiến thức cà phê Specialty",
+      "Thưởng tips"
     ],
-    benefits: [
-      'Uống cà phê miễn phí trong ca làm việc',
-      'Thưởng chuyên cần, thưởng doanh số và chia tiền tip hàng tuần',
-      'Lộ trình đào tạo tay nghề Barista chuyên nghiệp nâng cao'
+    "locations": [
+      "Tất cả chi nhánh thuộc hệ thống COFFEE 24/24"
     ],
-    active: true
+    "department": "Khối Cửa Hàng Vận Hành",
+    "description": "Pha chế các loại cà phê máy, cà phê truyền thống, trà trái cây và món tráng miệng theo đúng công thức chuẩn SOP của thương hiệu; giữ quầy bar sạch sẽ, thơm tho.",
+    "requirements": [
+      "Độ tuổi 18 - 30, nhanh nhẹn, trung thực và sạch sẽ",
+      "Ưu tiên ứng viên có chứng chỉ hoặc kinh nghiệm pha chế cơ bản (được đào tạo nếu chưa có)",
+      "Yêu thích hương vị cà phê và phong cách phục vụ chu đáo"
+    ]
   },
   {
-    id: 'phuc-vu',
-    title: 'Nhân Viên Thu Ngân & Phục Vụ (Service Staff)',
-    department: 'Bộ Phận Dịch Vụ Khách Hàng',
-    type: 'Toàn thời gian / Bán thời gian (Full-time / Part-time)',
-    salary: '23.000đ - 28.000đ/giờ (+ Tips & Phụ cấp ca đêm)',
-    shift: 'Linh hoạt: Đăng ký theo tuần (Ca 4h - 6h - 8h)',
-    locations: ['Chi nhánh 413 Phan Huy Ích & 96 D5'],
-    description: 'Đón tiếp khách hàng, tư vấn đồ uống, thực hiện thanh toán trên máy POS, phục vụ đồ uống tận bàn và giữ gìn vệ sinh khu vực bàn ghế làm việc của khách.',
-    requirements: [
-      'Ngoại hình sáng sủa, nụ cười thân thiện, giao tiếp hòa đồng',
-      'Trung thực, nhanh nhẹn, đúng giờ, ưu tiên sinh viên cần việc làm thêm',
-      'Có thể làm được tối thiểu 4 ca/tuần'
+    "id": "phuc-vu",
+    "type": "Toàn thời gian hoặc Bán thời gian",
+    "shift": "Ca sáng, ca chiều hoặc ca đêm linh hoạt phù hợp sinh viên",
+    "title": "Nhân Viên Phục Vụ & Thu Ngân (Cashier & Service)",
+    "active": true,
+    "salary": "21.000đ - 25.000đ/giờ ",
+    "urgent": true,
+    "benefits": [
+      "Môi trường làm việc trẻ trung, văn minh và an toàn",
+      "Thời gian làm việc linh hoạt, dễ dàng sắp xếp theo lịch học"
     ],
-    benefits: [
-      'Môi trường làm việc trẻ trung, năng động, đồng nghiệp hòa đồng',
-      'Giảm giá 50% đồ uống toàn menu khi sử dụng dịch vụ tại quán',
-      'Tiền tip và thưởng đánh giá sao dịch vụ'
+    "locations": [
+      "Chi nhánh 413 Phan Huy Ích (Gò Vấp) & 96 D5 (Bình Thạnh)"
     ],
-    active: true
+    "department": "Khối Cửa Hàng Vận Hành",
+    "description": "Chào đón khách hàng với nụ cười thân thiện, order món tại quầy POS, và dọn dẹp không gian quán luôn gọn gàng, thơm mát.",
+    "requirements": [
+      "Ngoại hình sáng, nụ cười tươi, giao tiếp niềm nở và lễ phép",
+      "Chăm chỉ, nhanh nhẹn và có tinh thần đồng đội",
+      "Không yêu cầu kinh nghiệm, sẽ được hướng dẫn tận tình"
+    ]
   },
   {
-    id: 'bao-ve',
-    title: 'Nhân Viên An Ninh & Trông Giữ Xe 24/24',
-    department: 'Bộ Phận An Ninh & Bảo Vệ',
-    type: 'Toàn thời gian (Full-time / Xoay ca)',
-    salary: '7.500.000đ - 10.000.000đ/tháng (+ Phụ cấp đêm & Chỗ ở)',
-    shift: 'Ca ngày (6h - 18h) hoặc Ca đêm (18h - 6h sáng)',
-    locations: ['Chi nhánh 413 Phan Huy Ích & 96 D5'],
-    description: 'Hướng dẫn khách đỗ xe, dắt xe và phát vé xe cẩn thận; giữ gìn an ninh trật tự khu vực mặt tiền quán 24/24; hỗ trợ che dù cho khách khi trời mưa.',
-    requirements: [
-      'Nam từ 20 - 55 tuổi, sức khỏe tốt, lý lịch rõ ràng',
-      'Thật thà, trung thực, có thái độ niềm nở và nhiệt tình hỗ trợ khách dắt xe',
-      'Ưu tiên ứng viên có kinh nghiệm bảo vệ hoặc xuất ngũ'
+    "id": "bao-ve",
+    "type": "Toàn thời gian hoặc Bán thời gian",
+    "shift": "18h-06h sáng",
+    "title": "Bảo Vệ & Giữ Xe ca đêm",
+    "active": true,
+    "salary": "22k/giờ + 500k trách nhiệm",
+    "urgent": true,
+    "benefits": [
+      "Chỗ nghỉ ngơi  trong ca trực",
+      "Thưởng Lễ, Tết và thưởng trách nhiệm an ninh.",
+      "Lương làm đủ tháng lên tới 8.700.000đ"
     ],
-    benefits: [
-      'Bao cơm theo ca và cà phê giải khát miễn phí',
-      'Có chỗ nghỉ ngơi sạch sẽ, phụ cấp ca đêm đầy đủ',
-      'Thưởng lễ, tết và tiền tip từ khách hàng'
+    "locations": [
+      "Chi nhánh 413 Phan Huy Ích"
     ],
-    active: true
+    "department": "Khối An Ninh & Trật Tự",
+    "description": "Dắt xe, sắp xếp xe ngăn nắp, gửi thẻ  xe, xếp bàn ghế ở sân và đảm bảo an ninh trật tự tuyệt đối cho khách hàng và tài sản cửa hàng 24/24.",
+    "requirements": [
+      "Nam từ 20 - 55 tuổi, sức khỏe tốt, lý lịch rõ ràng",
+      "Thật thà, trách nhiệm, tác phong nhanh nhẹn và hỗ trợ khách nhiệt tình",
+      "Ưu tiên ứng viên từng làm bảo vệ mục tiêu hoặc quân nhân xuất ngũ. ",
+      "Chưa có kinh nghiệm sẽ được đào tạo."
+    ]
   },
   {
-    id: 've-sinh',
-    title: 'Nhân Viên Tạp Vụ & Vệ Sinh Không Gian 24/24',
-    department: 'Bộ Phận Cơ Sở Vật Chất',
-    type: 'Toàn thời gian / Bán thời gian (Full-time / Part-time)',
-    salary: '6.500.000đ - 8.500.000đ/tháng hoặc 25.000đ/giờ',
-    shift: 'Ca sáng (6h-14h), Ca chiều (14h-22h), Ca đêm (22h-6h)',
-    locations: ['Chi nhánh 413 Phan Huy Ích & 96 D5'],
-    description: 'Chăm sóc và giữ gìn không gian quán luôn sạch sẽ, thơm mát; dọn dẹp ly tách, lau sàn, kiểm tra và làm sạch khu vực vệ sinh định kỳ đảm bảo tiêu chuẩn cao cấp.',
-    requirements: [
-      'Nam/Nữ từ 20 - 55 tuổi, chăm chỉ, cẩn thận, sạch sẽ',
-      'Trung thực, có tinh thần tự giác cao trong công việc',
-      'Ưu tiên người mong muốn gắn bó công việc ổn định lâu dài'
+    "id": "ve-sinh",
+    "type": "Toàn thời gian hoặc Bán thời gian",
+    "shift": "Linh hoạt theo ca sáng / chiều / đêm",
+    "title": "Nhân Viên Tạp Vụ & Vệ Sinh Không Gian 24/24",
+    "active": false,
+    "salary": "6.500.000đ - 8.500.000đ/tháng",
+    "benefits": [
+      "Công việc ổn định lâu dài, môi trường máy lạnh mát mẻ",
+      "Trang cấp đồng phục và công cụ dụng cụ hiện đại",
+      "Thưởng chuyên cần và quà các dịp Lễ, Tết"
     ],
-    benefits: [
-      'Môi trường làm việc máy lạnh mát mẻ, sạch sẽ, văn minh',
-      'Cà phê và nước uống miễn phí mỗi ngày',
-      'Chế độ thưởng chuyên cần và thưởng các dịp Lễ, Tết'
+    "locations": [
+      "Hệ thống cửa hàng COFFEE 24/24"
     ],
-    active: true
+    "department": "Khối Vệ Sinh & Tạp Vụ",
+    "description": "Giữ gìn không gian bàn ghế, sàn nhà, khu vực toilet luôn sạch sẽ, khô ráo và thơm tho theo tiêu chuẩn vệ sinh cao cấp.",
+    "requirements": [
+      "Chăm chỉ, cẩn thận, sạch sẽ và có tính tự giác cao",
+      "Sức khỏe tốt, trung thực và hòa đồng"
+    ]
   },
   {
-    id: 'qc',
-    title: 'Chuyên Viên Kiểm Soát Chất Lượng (Quality Control - QC)',
-    department: 'Phòng Đảm Bảo Chất Lượng & R&D',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '10.000.000đ - 15.000.000đ/tháng (+ Phụ cấp kiểm tra cơ sở)',
-    shift: 'Giờ hành chính & kiểm tra đột xuất các ca vận hành',
-    locations: ['Hệ thống chi nhánh & Bếp trung tâm'],
-    description: 'Kiểm tra định kỳ và đột xuất chất lượng đồ uống, định lượng nguyên vật liệu, nhiệt độ máy pha, an toàn vệ sinh thực phẩm và tác phong dịch vụ tại tất cả các cửa hàng.',
-    requirements: [
-      'Tối thiểu 1 năm kinh nghiệm QC / Giám sát chất lượng trong chuỗi F&B đồ uống',
-      'Vị giác và khứu giác nhạy bén, am hiểu chuẩn mực cảm quan cà phê',
-      'Tính cách tỉ mỉ, công tâm, kiên định với các tiêu chuẩn chất lượng'
+    "id": "qc",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Giờ hành chính & kiểm tra đột xuất tại các chi nhánh",
+    "title": "Chuyên Viên Đảm Bảo Chất Lượng (QA/QC F&B)",
+    "active": false,
+    "salary": "11.000.000đ - 15.000.000đ/tháng",
+    "benefits": [
+      "Môi trường làm việc năng động, tôn trọng tính chuyên môn",
+      "Phụ cấp di chuyển công tác giữa các chi nhánh",
+      "Đầy đủ chế độ bảo hiểm theo quy định"
     ],
-    benefits: [
-      'Phụ cấp xăng xe di chuyển và công tác phí kiểm tra chi nhánh',
-      'Được tham gia các khóa đào tạo thẩm định cà phê chuyên sâu (Cupping/Q-Grader)',
-      'Đầy đủ bảo hiểm và phúc lợi công ty'
+    "locations": [
+      "Trụ sở chính & kiểm tra lưu động toàn hệ thống chi nhánh"
     ],
-    active: true
+    "department": "Khối Đảm Bảo Chất Lượng (QA/QC)",
+    "description": "Kiểm tra định kỳ tiêu chuẩn an toàn vệ sinh thực phẩm, chất lượng đồ uống, nguyên vật liệu đầu vào và quy trình phục vụ khách hàng trên toàn chuỗi.",
+    "requirements": [
+      "Tốt nghiệp Cao đẳng/Đại học ngành Công nghệ thực phẩm hoặc liên quan",
+      "Tối thiểu 1 năm kinh nghiệm QA/QC trong ngành F&B hoặc chế biến thực phẩm",
+      "Tính tình cẩn trọng, công tâm, quyết đoán và tỉ mỉ"
+    ]
   },
   {
-    id: 'hr',
-    title: 'Chuyên Viên Nhân Sự & Tuyển Dụng (Human Resources - HR)',
-    department: 'Phòng Hành Chính - Nhân Sự',
-    type: 'Toàn thời gian (Full-time)',
-    salary: '10.000.000đ - 14.000.000đ/tháng (+ Thưởng tuyển dụng)',
-    shift: 'Hành chính (8h00 - 17h30 từ Thứ 2 đến Thứ 7)',
-    locations: ['Văn phòng điều hành COFFEE 24/24'],
-    description: 'Tiếp nhận hồ sơ ứng tuyển, sàng lọc và phỏng vấn nhân sự Barista/Phục vụ/Quản lý; tổ chức đào tạo hội nhập; quản lý chấm công, tính lương và xây dựng các hoạt động gắn kết nội bộ.',
-    requirements: [
-      'Tốt nghiệp chuyên ngành Quản trị nhân lực, Luật, Kinh tế hoặc liên quan',
-      'Tối thiểu 1 năm kinh nghiệm tuyển dụng số lượng lớn (Mass Recruitment) trong ngành F&B / Bán lẻ',
-      'Kỹ năng giao tiếp, lắng nghe và thấu hiểu con người xuất sắc'
+    "id": "hr",
+    "type": "Toàn thời gian (Full-time)",
+    "shift": "Giờ hành chính (Thứ 2 - Thứ 7)",
+    "title": "Chuyên Viên Tuyển Dụng & Đào Tạo (HR Recruiter & Trainer)",
+    "active": false,
+    "salary": "10.000.000đ - 14.000.000đ/tháng (+ Thưởng tuyển dụng)",
+    "benefits": [
+      "Thưởng nóng theo hiệu quả tuyển dụng đáp ứng kịp thời nhu cầu mở rộng cửa hàng",
+      "Môi trường làm việc năng động, tôn trọng ý kiến cá nhân",
+      "Đầy đủ chế độ BHXH, du lịch hằng năm và thưởng Lễ, Tết"
     ],
-    benefits: [
-      'Thưởng nóng theo hiệu quả tuyển dụng đáp ứng kịp thời nhu cầu mở rộng cửa hàng',
-      'Môi trường làm việc năng động, tôn trọng ý kiến cá nhân',
-      'Đầy đủ chế độ BHXH, du lịch hằng năm và thưởng Lễ, Tết'
+    "locations": [
+      "Văn phòng điều hành COFFEE 24/24"
     ],
-    active: true
+    "department": "Phòng Hành Chính - Nhân Sự (HR)",
+    "description": "Tiếp nhận hồ sơ ứng tuyển, sàng lọc và phỏng vấn nhân sự Barista/Phục vụ/Quản lý; tổ chức đào tạo hội nhập; quản lý chấm công, tính lương và xây dựng các hoạt động gắn kết nội bộ.",
+    "requirements": [
+      "Tốt nghiệp chuyên ngành Quản trị nhân lực, Luật, Kinh tế hoặc liên quan",
+      "Tối thiểu 1 năm kinh nghiệm tuyển dụng số lượng lớn (Mass Recruitment) trong ngành F&B / Bán lẻ",
+      "Kỹ năng giao tiếp, lắng nghe và thấu hiểu con người xuất sắc"
+    ]
   }
 ];
 
 export const JOBS = DEFAULT_JOBS;
 
-import { saveCloudItem, fetchCloudItem } from '../lib/supabase.js';
+import {
+  saveCloudItem,
+  fetchCloudItem,
+  fetchCloudVersionManifest,
+  consumeOnDemandRevalidateFlag
+} from '../lib/supabase.js';
 
 const DELETED_JOBS_KEY = 'coffee2424_deleted_jobs';
 const SYNCED_JOBS_KEY = 'coffee2424_jobs_synced';
@@ -341,9 +372,25 @@ export async function saveJobs(jobsList) {
 
 /**
  * Đồng bộ riêng tuyển dụng từ dòng 'jobs' trên Supabase Cloud
+ * Kết hợp Client Cache + Versioning (updated_at) để giảm tối đa truy vấn lặp
  */
-export async function syncJobsWithCloud() {
+export async function syncJobsWithCloud(force = false) {
   try {
+    const isRevalidating = Boolean(force) || consumeOnDemandRevalidateFlag();
+    const hasLocal = typeof window !== 'undefined' && localStorage.getItem(STORAGE_JOBS_KEY) !== null;
+
+    if (!isRevalidating && hasLocal) {
+      const manifest = await fetchCloudVersionManifest(false);
+      if (manifest.fromCache) {
+        return getJobs();
+      }
+      const cloudVer = manifest.versions?.jobs;
+      const prevVer = manifest.previousVersions?.jobs;
+      if (cloudVer && cloudVer === prevVer) {
+        return getJobs();
+      }
+    }
+
     const cloudData = await fetchCloudItem('jobs');
     const localDeleted = getDeletedJobIds();
 

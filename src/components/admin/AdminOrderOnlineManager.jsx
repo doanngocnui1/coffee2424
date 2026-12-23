@@ -17,16 +17,16 @@ import {
   Trash2,
   PhoneCall
 } from 'lucide-react';
-import { DEFAULT_SITE_CONFIG } from '../../data/siteConfig';
+import { DEFAULT_SITE_CONFIG, DEFAULT_ORDER_URL } from '../../data/siteConfig';
 import { getBranches, saveBranches, DEFAULT_BRANCHES } from '../../data/branches';
 
 export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerAlert }) {
   const currentOrder = config.orderOnline || DEFAULT_SITE_CONFIG.orderOnline || {};
 
   const [enabled, setEnabled] = useState(currentOrder.enabled !== false);
-  const [url, setUrl] = useState(currentOrder.url || 'https://coffee2424.web-store.online');
+  const [url, setUrl] = useState(currentOrder.url || DEFAULT_ORDER_URL);
   const [openMode, setOpenMode] = useState(currentOrder.openMode || 'new_tab');
-  const [buttonText, setButtonText] = useState(currentOrder.buttonText || 'Mở Web Đặt Hàng KiotViet');
+  const [buttonText, setButtonText] = useState(currentOrder.buttonText || 'Đặt Món Ngay (iPOS)');
   const [disableLocalMenus, setDisableLocalMenus] = useState(currentOrder.disableLocalMenus !== false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -57,8 +57,8 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
       hotline: '0906916816',
       hours: 'Mở cửa 24/7',
       status: 'Đang mở cửa',
-      image: '/images/branch_413phi.webp',
-      menuUrl: 'https://coffee2424.web-store.online',
+      image: '/images/optimized/branches_1792826467238_mtv44l2.webp',
+      menuUrl: DEFAULT_ORDER_URL,
       mapUrl: '',
       features: ['Phục vụ 24/7', 'Wifi tốc độ cao', 'Ổ cắm điện'],
       description: 'Không gian cà phê mở cửa 24/7 chào đón bạn.'
@@ -83,17 +83,14 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
   const handleSave = (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    const cleanUrl = url.trim() || 'https://coffee2424.web-store.online';
+    const cleanUrl = url.trim() || DEFAULT_ORDER_URL;
 
     // Lưu danh sách branches vào storage & sync
     saveBranches(branchesList);
 
-    // Tìm URL của 2 chi nhánh chính để đồng bộ vào config
-    const d5Branch = branchesList.find(b => b.id === 'cn-96d5' || b.code === '96D5');
-    const phiBranch = branchesList.find(b => b.id === 'cn-413phi' || b.code === '413PHI');
-
-    const clean96 = d5Branch?.menuUrl || 'https://coffee2424.web-store.online/menu/363827';
-    const clean413 = phiBranch?.menuUrl || 'https://coffee2424.web-store.online/menu/363688';
+    // Đồng bộ link iPOS chung (không cần tách link chi nhánh trên web mình)
+    const clean96 = cleanUrl;
+    const clean413 = cleanUrl;
 
     // Cập nhật lại danh sách homeSections nếu tắt các món menu thủ công
     let updatedHomeSections = config.homeSections;
@@ -113,7 +110,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
         enabled,
         url: cleanUrl,
         openMode,
-        buttonText: buttonText.trim() || 'Mở Web Đặt Hàng KiotViet',
+        buttonText: buttonText.trim() || 'Đặt Món Ngay (iPOS)',
         disableLocalMenus,
         branch413PhiUrl: clean413,
         branch96D5Url: clean96
@@ -122,22 +119,22 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
 
     onSaveConfig(updatedConfig);
     setSavedSuccess(true);
-    triggerAlert('✓ Đã lưu cấu hình Chi Nhánh & Web Đặt Hàng KiotViet thành công!');
+    triggerAlert('✓ Đã lưu cấu hình Chi Nhánh & Web Đặt Hàng iPOS thành công!');
     setTimeout(() => setSavedSuccess(false), 3000);
   };
 
   const handleResetDefault = () => {
-    setUrl('https://coffee2424.web-store.online');
+    setUrl(DEFAULT_ORDER_URL);
     setBranchesList(DEFAULT_BRANCHES);
     saveBranches(DEFAULT_BRANCHES);
     setOpenMode('new_tab');
     setEnabled(true);
     setDisableLocalMenus(true);
-    triggerAlert('Đã khôi phục các chi nhánh và địa chỉ mặc định KiotViet!');
+    triggerAlert('Đã khôi phục các chi nhánh và địa chỉ mặc định iPOS!');
   };
 
   const handleTestOpen = (targetUrl) => {
-    const toOpen = targetUrl || url || 'https://coffee2424.web-store.online';
+    const toOpen = targetUrl || url || DEFAULT_ORDER_URL;
     window.open(toOpen, '_blank', 'noopener,noreferrer');
   };
 
@@ -157,13 +154,13 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black uppercase tracking-wider">
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Hệ Thống Đặt Món Trực Tuyến KiotViet</span>
+              <span>Hệ Thống Đặt Món Trực Tuyến iPOS</span>
             </div>
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-3">
               <span>Cấu Hình Chi Nhánh & Web Đặt Hàng</span>
             </h2>
             <p className="text-xs sm:text-sm text-stone-300 max-w-2xl leading-relaxed">
-              Khi khách hàng bấm <span className="text-amber-300 font-bold">"Thực Đơn", "Đặt Món"</span>, một bảng chọn chi nhánh sẽ hiện ra để khách chọn đúng quán gần mình nhất. Bạn có thể thêm, bớt hoặc chỉnh sửa đường dẫn KiotViet của từng chi nhánh ngay tại đây.
+              Khi khách hàng bấm <span className="text-amber-300 font-bold">"Thực Đơn", "Đặt Món"</span>, một bảng chọn chi nhánh sẽ hiện ra để khách chọn đúng quán gần mình nhất. Bạn có thể thêm, bớt hoặc chỉnh sửa đường dẫn iPOS của từng chi nhánh ngay tại đây.
             </p>
           </div>
 
@@ -209,7 +206,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-sm sm:text-base font-black text-[#2b170e]">
-                Mở Bảng Chọn Chi Nhánh Đặt Hàng KiotViet
+                Mở Bảng Chọn Chi Nhánh Đặt Hàng iPOS
               </span>
               <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
                 enabled ? 'bg-emerald-500/20 text-emerald-800 border border-emerald-400/40' : 'bg-stone-200 text-stone-600'
@@ -218,7 +215,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
               </span>
             </div>
             <p className="text-xs text-[#7a5843] leading-relaxed">
-              Khi bật: Bất kỳ khi nào khách nhấn vào <strong>"Thực Đơn", "Đặt Món"</strong>, website sẽ bật bảng chọn chi nhánh để khách mở trực tiếp link KiotViet của chi nhánh đó.
+              Khi bật: Bất kỳ khi nào khách nhấn vào <strong>"Thực Đơn", "Đặt Món"</strong>, website sẽ bật bảng chọn chi nhánh để khách mở trực tiếp link iPOS của chi nhánh đó.
             </p>
           </div>
 
@@ -238,7 +235,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
           <div className="flex items-center justify-between">
             <label className="text-xs sm:text-sm font-extrabold text-[#2b170e] flex items-center gap-2">
               <Globe className="w-4 h-4 text-emerald-600" />
-              <span>Địa Chỉ Web Bán Hàng KiotViet Chung (URL Tổng Dự Phòng)</span>
+              <span>Địa Chỉ Web Bán Hàng iPOS Chung (URL Tổng Dự Phòng)</span>
             </label>
             <div className="flex items-center gap-2">
               <button
@@ -257,7 +254,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://coffee2424.web-store.online"
+              placeholder={DEFAULT_ORDER_URL}
               className="w-full px-4 py-3.5 pr-28 rounded-2xl bg-white border border-stone-300 font-mono text-xs sm:text-sm text-[#2b170e] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 shadow-xs"
             />
             <button
@@ -274,7 +271,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
         {/* Tùy Chọn Kiểu Mở Tab */}
         <div className="pt-2 border-t border-stone-200/80">
           <label className="text-xs sm:text-sm font-extrabold text-[#2b170e] block mb-2">
-            Cách Thức Mở Menu KiotViet
+            Cách Thức Mở Menu iPOS
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -320,7 +317,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
                   Chuyển Hướng Trên Thẻ Hiện Tại
                 </span>
                 <span className="text-[11px] text-[#7a5843] block mt-0.5">
-                  Rời website chính và chuyển thẳng đến trang đặt hàng KiotViet.
+                  Rời website chính và chuyển thẳng đến trang đặt hàng iPOS.
                 </span>
               </div>
             </button>
@@ -335,10 +332,10 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
           <div>
             <h3 className="text-base sm:text-lg font-black text-[#2b170e] flex items-center gap-2">
               <Store className="w-5 h-5 text-amber-700" />
-              <span>Danh Sách Chi Nhánh & Link Menu KiotViet Riêng Biệt ({branchesList.length} Chi Nhánh)</span>
+              <span>Danh Sách Chi Nhánh & Link Menu iPOS Riêng Biệt ({branchesList.length} Chi Nhánh)</span>
             </h3>
             <p className="text-xs text-[#7a5843] mt-1">
-              Khi khách bấm chọn chi nhánh, website sẽ mở chính xác link đặt hàng KiotViet của chi nhánh đó.
+              Khi khách bấm chọn chi nhánh, website sẽ mở chính xác link đặt hàng iPOS của chi nhánh đó.
             </p>
           </div>
 
@@ -475,7 +472,7 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
                   {/* LINK MENU KIOTVIET (TRỌNG TÂM CỦA CHI NHÁNH) */}
                   <div className="pt-1">
                     <label className="text-[11px] font-black text-amber-900 flex items-center justify-between mb-1">
-                      <span>🔗 Link Web Menu KiotViet Riêng Của Chi Nhánh Này:</span>
+                      <span>🔗 Link Web Menu iPOS Riêng Của Chi Nhánh Này:</span>
                     </label>
                     <input
                       type="url"
@@ -483,16 +480,16 @@ export default function AdminOrderOnlineManager({ config, onSaveConfig, triggerA
                       onChange={(e) => handleUpdateBranch(idx, 'menuUrl', e.target.value)}
                       placeholder={
                         isD5 
-                          ? 'https://coffee2424.web-store.online/menu/363827'
+                          ? 'https://order.ipos.vn/?pos_parent=BRAND-F9PK/menu/363827'
                           : isPHI 
-                          ? 'https://coffee2424.web-store.online/menu/363688'
-                          : 'https://coffee2424.web-store.online/menu/...'
+                          ? 'https://order.ipos.vn/?pos_parent=BRAND-F9PK/menu/363688'
+                          : 'https://order.ipos.vn/?pos_parent=BRAND-F9PK/menu/...'
                       }
                       className="w-full px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-300/80 font-mono text-xs font-bold text-[#2b170e] focus:outline-none focus:ring-1 focus:ring-amber-500"
                     />
                     <span className="text-[10px] text-stone-500 mt-1 block">
-                      {isD5 && 'Mặc định D5: https://coffee2424.web-store.online/menu/363827'}
-                      {isPHI && 'Mặc định PHI: https://coffee2424.web-store.online/menu/363688'}
+                      {isD5 && 'Mặc định D5: https://order.ipos.vn/?pos_parent=BRAND-F9PK/menu/363827'}
+                      {isPHI && 'Mặc định PHI: https://order.ipos.vn/?pos_parent=BRAND-F9PK/menu/363688'}
                     </span>
                   </div>
 

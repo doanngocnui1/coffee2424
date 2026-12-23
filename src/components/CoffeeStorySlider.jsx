@@ -233,7 +233,7 @@ export default function CoffeeStorySlider({ onOrderClick }) {
                     }`}>
                       <img 
                         key={currentDrink.id || safeIdx}
-                        src={currentDrink.image || '/images/signature_drinks.jpg'} 
+                        src={currentDrink.image || '/images/optimized/dishes_1792406173532_rzg1kt5.webp'} 
                         alt={currentDrink.drinkName || 'Hero Coffee'} 
                         className="w-full h-full object-cover object-center animate-in fade-in zoom-in-95 duration-500 transition-all duration-300"
                         style={{
